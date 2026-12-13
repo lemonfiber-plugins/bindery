@@ -12,7 +12,7 @@ repository by a revision and the digests of its manifest and its tree, and
 lemonfiber compiles that tree in. lemonfiber installs Bindery with the adapter
 this repository holds, which speaks lemonfiber's `owner.claim`, `indexer.pull`,
 `library.curate` and `books.curate` contracts in front of Bindery: a Rust crate built on the
-core's adapter kit, into the image `ghcr.io/lemonfiber/bindery-adapter`,
+core's adapter kit, into the image `ghcr.io/lemonfiber-plugins/bindery`,
 published from every commit on `main` and from each tag the release train cuts.
 It makes Bindery's first account for the administrator lemonfiber mints before
 anybody else can, tells Bindery which Prowlarr to pull its indexers from, and
