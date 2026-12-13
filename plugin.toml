@@ -38,9 +38,9 @@ BINDERY_API_KEY       = { secret = "api-key" }
 [[service]]
 id          = "bindery-adapter"
 name        = "Bindery adapter"
-image       = "ghcr.io/lemonfiber/bindery-adapter"
-digest      = "sha256:a8ff0471d6342934cadab87810eefceee06af9a999803ee04fe5aa11990b3a98"
-tag         = "main-68deae73b4a1"
+image       = "ghcr.io/lemonfiber-plugins/bindery"
+digest      = "sha256:ce35b2f35c0e6f8ce9a898a6cc14ba6be1130f231d9a6bddcac170d69ac11a7c"
+tag         = "main-31d01ff72d77"
 criticality = "core"
 reaches     = ""
 asks_for    = "Nothing beyond this machine. It answers lemonfiber's owner.claim, indexer.pull, library.curate and books.curate contracts by calling Bindery, beside it, with the key and the administrator lemonfiber minted for it."
