@@ -1,5 +1,5 @@
 {
-  "recorded_from": "ghcr.io/vavallee/bindery@sha256:3ba46ddae8d66123539761104adc82763ddff70d3c1d934e5f107af287ce04ec",
+  "recorded_from": "ghcr.io/vavallee/bindery@sha256:fd8c42389fc2f3d00da8773adacc3589e8987962983f266cb9a50a363c92f1ad",
   "note": "The root folder just registered, the quality profiles a fresh Bindery holds, no metadata profiles, and book and author alone, since a fresh Bindery holds no Hardcover token.",
   "request": {"method": "POST", "path": "/lemonfiber/books.curate/v1/profiles", "accept": "application/json"},
   "response": {
