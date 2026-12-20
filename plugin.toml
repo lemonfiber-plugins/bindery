@@ -49,7 +49,6 @@ listens     = 8080
 speaks      = ["owner.claim@1", "indexer.pull@1", "library.curate@1", "books.curate@1"]
 fronts      = "bindery"
 provides    = ["library.curate", "books.curate"]
-outside     = { "books.curate@1/lookup-answers" = "openlibrary.org" }
 upstream    = { api_key = { secret = "api-key" }, username = { secret = "admin-username" }, password = { secret = "admin-password" } }
 
 [[secret]]
