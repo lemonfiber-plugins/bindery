@@ -33,6 +33,8 @@ fn found(id: i64, title: &str, year: Option<u16>, monitored: bool) -> FoundItem 
         title: title.to_owned(),
         year,
         monitored,
+        has_file: None,
+        reference: None,
     }
 }
 
