@@ -78,6 +78,8 @@ impl Book {
             id: self.id,
             title: self.title,
             monitored: self.monitored,
+            has_file: None,
+            reference: None,
         }
     }
 }

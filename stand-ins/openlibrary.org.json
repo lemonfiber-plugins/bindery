@@ -1,0 +1,744 @@
+{
+ "port": 443,
+ "tls": true,
+ "headers": {},
+ "answers": [
+  {
+   "method": "GET",
+   "path": "/search.json",
+   "query": "q=conformance",
+   "status": 200,
+   "body": {
+    "numFound": 10272,
+    "start": 0,
+    "numFoundExact": true,
+    "num_found": 10272,
+    "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+    "q": "conformance",
+    "offset": null,
+    "docs": [
+     {
+      "author_key": [
+       "OL1077579A",
+       "OL2672701A",
+       "OL7561767A",
+       "OL9917192A"
+      ],
+      "author_name": [
+       "James P. Spradley",
+       "David W. McCurdy",
+       "Dianna Shandy",
+       "David McCurdy"
+      ],
+      "cover_i": 4650867,
+      "first_publish_year": 1971,
+      "isbn": [
+       "9780316807357",
+       "9781292027548",
+       "9781478651550",
+       "9780205735037",
+       "0205990797",
+       "9780316807746",
+       "0205735037",
+       "9780205449705",
+       "0673525104",
+       "9780205797400",
+       "9780673523129",
+       "0205797407",
+       "0205449700",
+       "9780205393145",
+       "0321047060",
+       "9780321047069",
+       "0205234100",
+       "9780205234103",
+       "9780205593286",
+       "9780205176014",
+       "0205354793",
+       "1292055502",
+       "9780673543356",
+       "0205659578",
+       "0673523128",
+       "0673543358",
+       "9781292055503",
+       "0205176011",
+       "9780205990795",
+       "9780316807760",
+       "9780673525109",
+       "0316807354",
+       "9780321401939",
+       "0316807761",
+       "0205393144",
+       "0673520730",
+       "9780205645855",
+       "9780205541294",
+       "0205541291",
+       "9780205354795",
+       "9780205659579",
+       "9780205619269",
+       "0205593283",
+       "1292027541",
+       "0205645852",
+       "0316807745",
+       "032140193X",
+       "1478651555",
+       "9780673520739",
+       "0205619266"
+      ],
+      "key": "/works/OL15457677W",
+      "title": "Conformity and conflict",
+      "subject": [
+       "Anthropology",
+       "Ethnology",
+       "Culturele antropologie",
+       "Social history",
+       "Addresses, essays, lectures",
+       "Kulturanthropologie",
+       "Social & cultural anthropology",
+       "Social Science",
+       "Archaeology / Anthropology",
+       "Sociology",
+       "Anthropology - Cultural",
+       "Anthropology - General",
+       "Cultural Anthropology",
+       "SOCIAL SCIENCE / Anthropology / General"
+      ],
+      "ratings_average": 2.0,
+      "ratings_count": 1
+     },
+     {
+      "author_key": [
+       "OL954226A"
+      ],
+      "author_name": [
+       "P. S. Kalsi"
+      ],
+      "first_publish_year": 1990,
+      "isbn": [
+       "0470213612",
+       "9780470213612",
+       "8122410952",
+       "9788122410952"
+      ],
+      "key": "/works/OL4645173W",
+      "title": "Stereochemistry",
+      "subject": [
+       "Stereochemistry"
+      ],
+      "ratings_average": 1.0,
+      "ratings_count": 2
+     },
+     {
+      "author_key": [
+       "OL711466A"
+      ],
+      "author_name": [
+       "Charles A. Kiesler"
+      ],
+      "cover_i": 6690649,
+      "first_publish_year": 1969,
+      "key": "/works/OL3909690W",
+      "title": "Conformity",
+      "subject": [
+       "Conformity"
+      ]
+     },
+     {
+      "author_key": [
+       "OL1963183A"
+      ],
+      "author_name": [
+       "Zeev Nehari"
+      ],
+      "cover_i": 314900,
+      "first_publish_year": 1952,
+      "isbn": [
+       "048661137X",
+       "9780486611372"
+      ],
+      "key": "/works/OL7014450W",
+      "title": "Conformal mapping",
+      "subject": [
+       "Conformal mapping",
+       "Rerpresentation of Surfaces"
+      ]
+     },
+     {
+      "author_key": [
+       "OL500799A"
+      ],
+      "author_name": [
+       "Alice Chetwynd Ley"
+      ],
+      "cover_i": 13249407,
+      "first_publish_year": 1981,
+      "isbn": [
+       "9780727815798",
+       "9780708931509",
+       "0708931502",
+       "1859032338",
+       "0345283902",
+       "9781859032336",
+       "9780345283900",
+       "0727815792"
+      ],
+      "key": "/works/OL3149455W",
+      "title": "A Conformable Wife",
+      "subject": [
+       "Large type books",
+       "Romance novels",
+       "Fiction",
+       "Fiction, romance, general"
+      ],
+      "ratings_average": 3.0,
+      "ratings_count": 1
+     },
+     {
+      "author_key": [
+       "OL7052381A"
+      ],
+      "author_name": [
+       "John Hornor Jacobs"
+      ],
+      "cover_i": 9919582,
+      "first_publish_year": 2015,
+      "isbn": [
+       "1467761826",
+       "076139009X",
+       "9781467779012",
+       "9781467761826",
+       "1467779008",
+       "9781467779005",
+       "9780761390091",
+       "1467779016",
+       "9781467778992",
+       "1467778990"
+      ],
+      "key": "/works/OL20000237W",
+      "title": "The Conformity",
+      "subject": [
+       "Paranormal fiction",
+       "Supernatural",
+       "Fiction",
+       "Children's fiction",
+       "Supernatural, fiction"
+      ]
+     },
+     {
+      "author_key": [
+       "OL6876878A"
+      ],
+      "author_name": [
+       "Chris Guillebeau"
+      ],
+      "cover_i": 6676566,
+      "first_publish_year": 2010,
+      "isbn": [
+       "9780399536106",
+       "0399536108"
+      ],
+      "key": "/works/OL15598583W",
+      "title": "The Art of Non-Conformity",
+      "subject": [
+       "Deviant behavior",
+       "Individuality",
+       "Lifestyles"
+      ],
+      "ratings_average": 3.75,
+      "ratings_count": 4
+     },
+     {
+      "author_key": [
+       "OL954226A"
+      ],
+      "author_name": [
+       "P. S. Kalsi"
+      ],
+      "cover_i": 10089956,
+      "first_publish_year": 1990,
+      "isbn": [
+       "9788122401158",
+       "9781848290402",
+       "1848290403",
+       "8122401155"
+      ],
+      "key": "/works/OL20795210W",
+      "title": "Stereochemistry",
+      "subject": [
+       "Stereochemistry",
+       "Stereochemie"
+      ]
+     },
+     {
+      "author_key": [
+       "OL842943A"
+      ],
+      "author_name": [
+       "Zick Rubin"
+      ],
+      "cover_i": 4472725,
+      "first_publish_year": 1974,
+      "isbn": [
+       "0132175967",
+       "0132176041",
+       "9780132175968",
+       "9780132176040"
+      ],
+      "key": "/works/OL4326406W",
+      "title": "Doing unto others",
+      "subject": [
+       "Interpersonal relations"
+      ]
+     },
+     {
+      "author_key": [
+       "OL234141A"
+      ],
+      "author_name": [
+       "Cass R. Sunstein"
+      ],
+      "cover_i": 8796699,
+      "first_publish_year": 2019,
+      "isbn": [
+       "9781479867837",
+       "1479867837"
+      ],
+      "key": "/works/OL20152134W",
+      "title": "Conformity",
+      "subject": [
+       "Sociological jurisprudence",
+       "Conformity",
+       "Law",
+       "Social aspects",
+       "Social influence"
+      ],
+      "ratings_average": 0.0,
+      "ratings_count": 0
+     },
+     {
+      "author_key": [
+       "OL117225A",
+       "OL6555226A"
+      ],
+      "author_name": [
+       "Charles Williams",
+       "Williams, Charles poet."
+      ],
+      "cover_i": 6262357,
+      "first_publish_year": 1917,
+      "isbn": [
+       "1933993332",
+       "9781933993331"
+      ],
+      "key": "/works/OL1155774W",
+      "title": "Poems of conformity",
+      "subject": [
+       "Ocean"
+      ],
+      "ratings_average": 3.0,
+      "ratings_count": 1
+     },
+     {
+      "author_key": [
+       "OL155169A",
+       "OL3060728A",
+       "OL2390923A",
+       "OL6038779A",
+       "OL6034617A",
+       "OL5992064A",
+       "OL7551303A",
+       "OL4484042A",
+       "OL9168653A",
+       "OL12361042A",
+       "OL12373859A",
+       "OL154852A"
+      ],
+      "author_name": [
+       "Baron Georges Cuvier",
+       "Edward Griffith",
+       "Edward Pidgeon",
+       "Henry McMurtrie",
+       "Edward Blyth",
+       "John Edward Gray",
+       "George Robert Gray",
+       "P. A. Latreille",
+       "Metcalf Collection Ncrs",
+       "Henry 1793-1865 McMurtrie",
+       "Edward 1790-1858 Griffith",
+       "Charles Hamilton Smith"
+      ],
+      "cover_i": 5749265,
+      "first_publish_year": 1827,
+      "isbn": [
+       "1108049702",
+       "1021916366",
+       "9780461924992",
+       "9780371906156",
+       "1108049680",
+       "1139226967",
+       "1139227068",
+       "054397328X",
+       "9781108049627",
+       "1139227033",
+       "1020746718",
+       "1344043429",
+       "9781015372917",
+       "9781345400670",
+       "9781108049641",
+       "0461892537",
+       "9781015115941",
+       "9781378883716",
+       "9781021638939",
+       "1013475046",
+       "9780342815029",
+       "1108049621",
+       "9781013495205",
+       "9781014894335",
+       "9781139227032",
+       "9781013992025",
+       "9781344626101",
+       "9781139226950",
+       "1108049672",
+       "0461924994",
+       "9781139226967",
+       "9781139226912",
+       "9780344859427",
+       "9781108049689",
+       "1015115942",
+       "1139226959",
+       "9781022368712",
+       "0342815016",
+       "1013847245",
+       "137888034X",
+       "1378879686",
+       "101374330X",
+       "9781139227018",
+       "9781021916365",
+       "1139227025",
+       "9781013743306",
+       "9781139227063",
+       "1020418451",
+       "0371906156",
+       "1018430598",
+       "9781020418457",
+       "9780342815012",
+       "9780543973283",
+       "1345400675",
+       "9781139226998",
+       "1108049575",
+       "1013391691",
+       "9781344043427",
+       "1022368710",
+       "1344752632",
+       "9781344667289",
+       "9781022862746",
+       "1014267501",
+       "9781016278409",
+       "1344626106",
+       "1139226975",
+       "1344667287",
+       "1018421319",
+       "1013992024",
+       "9781139226981",
+       "1015372910",
+       "9780461892536",
+       "1108049540",
+       "9781376510164",
+       "9781108049597",
+       "9781013475047",
+       "1343997453",
+       "1020278420",
+       "9781108049566",
+       "9781018421315",
+       "9780461951417",
+       "1108049648",
+       "9781139227056",
+       "9781343997455",
+       "1013926056",
+       "1139226940",
+       "1021638935",
+       "9781139226936",
+       "9781344752633",
+       "1013495209",
+       "9781020746710",
+       "9781139227001",
+       "1378883713",
+       "1014334705",
+       "9781108049672",
+       "9781139226943",
+       "9781013391699",
+       "9781139227049",
+       "9781108049702",
+       "9781108049658",
+       "9781018430591",
+       "1139226916",
+       "1139226924",
+       "9781139227025",
+       "046195141X",
+       "137646134X",
+       "1108049591",
+       "1139226991",
+       "9781378880340",
+       "9781108049573",
+       "9781108049542",
+       "102286274X",
+       "1139226983",
+       "9781139226929",
+       "1016278403",
+       "0344859428",
+       "9780461903485",
+       "1376510162",
+       "113922705X",
+       "1139227009",
+       "9781139226974",
+       "1139227041",
+       "1108049656",
+       "1139226932",
+       "1139227017",
+       "9781020278426",
+       "9781014267504",
+       "9781378879689",
+       "1014894336",
+       "9781013926051",
+       "1108049567",
+       "9781376461343",
+       "0461903482",
+       "9781014334701",
+       "0342815024",
+       "9781013847240"
+      ],
+      "key": "/works/OL198898W",
+      "title": "The animal kingdom",
+      "subject": [
+       "Zoology",
+       "Comparative Anatomy",
+       "Animals",
+       "Classification",
+       "Pictorial works",
+       "Nomenclature",
+       "Forms (Mathematics)",
+       "Connexes",
+       "Contact transformations",
+       "Mammals",
+       "Natural history",
+       "Human beings",
+       "Animal Population Groups"
+      ]
+     },
+     {
+      "author_key": [
+       "OL969040A"
+      ],
+      "author_name": [
+       "Jack Wohl"
+      ],
+      "cover_i": 6944607,
+      "first_publish_year": 1960,
+      "isbn": [
+       "9781013845741",
+       "9781014468369",
+       "1014468361",
+       "1013845749"
+      ],
+      "key": "/works/OL4689964W",
+      "title": "The conformers",
+      "subject": [
+       "American wit and humor"
+      ]
+     },
+     {
+      "author_key": [
+       "OL14996728A"
+      ],
+      "author_name": [
+       "Ariel Sullivan"
+      ],
+      "first_publish_year": 2025,
+      "isbn": [
+       "9798217169894",
+       "9798217090990",
+       "1035072254",
+       "9781035072255",
+       "1035072262",
+       "9781035072262"
+      ],
+      "key": "/works/OL42409476W",
+      "title": "Conform"
+     },
+     {
+      "author_key": [
+       "OL33819A"
+      ],
+      "author_name": [
+       "Murray R. Spiegel"
+      ],
+      "cover_i": 8731899,
+      "first_publish_year": 1964,
+      "isbn": [
+       "0070602301",
+       "9780070843905",
+       "0071615709",
+       "0071615695",
+       "9780070843820",
+       "0070843902",
+       "0706023013",
+       "9780070602304",
+       "0070843821",
+       "0070990107",
+       "9780706023015",
+       "9780071615693",
+       "9780070990104",
+       "9780071615709"
+      ],
+      "key": "/works/OL509084W",
+      "title": "Complex Variables With an Introduction to Confo",
+      "subject": [
+       "Algèbre linéaire",
+       "Résumés, programmes",
+       "Complex Numbers",
+       "Functions of complex variables",
+       "Conformal mapping",
+       "Problems, exercises",
+       "Complexe variabelen",
+       "Analyse (wiskunde)",
+       "Conforme afbeelding",
+       "Fonctions d'une variable complexe",
+       "Mathematics",
+       "Applications conformes",
+       "Funcoes (Matematica)",
+       "Transformation conforme",
+       "Study guides",
+       "COMPLEX VARIABLES",
+       "Nonfiction",
+       "Study Aids & Workbooks",
+       "Functions of several complex variables",
+       "Functions (mathematics)"
+      ],
+      "ratings_average": 5.0,
+      "ratings_count": 1
+     },
+     {
+      "author_key": [
+       "OL1517993A"
+      ],
+      "author_name": [
+       "Glenn Beck"
+      ],
+      "cover_i": 11609159,
+      "first_publish_year": 2014,
+      "isbn": [
+       "1442370823",
+       "9781442370821",
+       "1476773890",
+       "1476773882",
+       "9781476773889",
+       "9781476773896"
+      ],
+      "key": "/works/OL19983432W",
+      "title": "Conform",
+      "subject": [
+       "School failure",
+       "Citizen participation",
+       "Educational change",
+       "Education",
+       "Education and state",
+       "Standards",
+       "POLITICAL SCIENCE / Government / National",
+       "EDUCATION / History",
+       "nyt:combined-print-and-e-book-nonfiction=2014-05-25",
+       "New York Times bestseller",
+       "Education, united states, finance",
+       "Public schools, united states",
+       "Charter schools",
+       "Teachers' unions",
+       "Political aspects",
+       "Common Core State Standards Initiative"
+      ],
+      "ratings_average": 4.0,
+      "ratings_count": 1
+     },
+     {
+      "author_key": [
+       "OL2864907A"
+      ],
+      "author_name": [
+       "Kenneth D. Boa"
+      ],
+      "cover_i": 170393,
+      "first_publish_year": 2001,
+      "isbn": [
+       "9780310238485",
+       "9780310244363",
+       "0310244366",
+       "031023848X"
+      ],
+      "key": "/works/OL8549150W",
+      "title": "Conformed to His Image",
+      "subject": [
+       "Spiritual life",
+       "Christianity",
+       "Spiritual life, christianity",
+       "Christian life"
+      ]
+     },
+     {
+      "author_key": [
+       "OL954226A"
+      ],
+      "author_name": [
+       "P. S. Kalsi"
+      ],
+      "first_publish_year": 2006,
+      "isbn": [
+       "9781781833063",
+       "1781833060",
+       "8122415644",
+       "9788122423563",
+       "8122423566",
+       "9788122415643"
+      ],
+      "key": "/works/OL21694170W",
+      "title": "Stereochemistry Conformation and Mechanism",
+      "subject": [
+       "Science",
+       "Reference books"
+      ]
+     },
+     {
+      "author_key": [
+       "OL26753A"
+      ],
+      "author_name": [
+       "Elizabeth George"
+      ],
+      "cover_i": 1489246,
+      "first_publish_year": 2001,
+      "isbn": [
+       "0789909340",
+       "9780789909343"
+      ],
+      "key": "/works/OL456444W",
+      "title": "Una Mujer Conforme Al Corazon De Dios"
+     },
+     {
+      "author_key": [
+       "OL1482468A"
+      ],
+      "author_name": [
+       "Matt Bernstein Sycamore"
+      ],
+      "cover_i": 838553,
+      "first_publish_year": 2006,
+      "isbn": [
+       "9781580051842",
+       "1580051847"
+      ],
+      "key": "/works/OL5969209W",
+      "title": "Nobody Passes",
+      "ratings_average": 4.3333335,
+      "ratings_count": 3
+     }
+    ]
+   }
+  }
+ ]
+}

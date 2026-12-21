@@ -20,6 +20,7 @@ fn client(protocol: &str, field: &str, credential: Credential) -> DownloadClient
             field: field.to_owned(),
             value: "books".to_owned(),
         },
+        completed: None,
     }
 }
 
@@ -218,12 +219,14 @@ async fn the_clients_it_holds_are_answered_by_where_they_are_reached_and_what_th
                     field: "category".to_owned(),
                     value: "books".to_owned(),
                 }),
+                completed: None,
             },
             RegisteredClient {
                 id: "2".to_owned(),
                 host: "qbit".to_owned(),
                 port: 8081,
                 category: None,
+                completed: None,
             },
         ])
     );
