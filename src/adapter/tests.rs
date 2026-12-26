@@ -195,6 +195,11 @@ async fn what_bindery_has_no_equivalent_for_is_answered_unsupported() {
         ("downloading", r#"{"kind":"tv"}"#),
         ("unqueue", r#"{"kind":"tv","id":1,"blocklist":true}"#),
         ("grab", r#"{"kind":"movies","id":1,"release":"0000"}"#),
+        ("custom_formats", "{}"),
+        ("remove_custom_format", r#"{"id":1}"#),
+        ("matched", r#"{"release":"Dune.EPUB"}"#),
+        ("files", r#"{"kind":"tv","id":1}"#),
+        ("delete_files", r#"{"kind":"movies","id":1,"files":[1]}"#),
     ] {
         let fake = Fake::silent();
         let (status, body) = answered_by(

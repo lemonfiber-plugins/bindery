@@ -3,8 +3,8 @@ use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::TitleKind;
 use lemonfiber_ports::service::stage::{Outcome, Stage};
 use lemonfiber_ports::service::{
-    Failure, FoundItem, Pipeline as _, QualityReleases as _, QueueItem, ReleaseProbe, StuckItem,
-    TraceEvent,
+    CuratorId, Failure, FoundItem, Pipeline as _, QualityReleases as _, QueueItem, ReleaseProbe,
+    StuckItem, TraceEvent,
 };
 use lemonfiber_ports::Instant;
 
@@ -29,10 +29,12 @@ fn dune() -> serde_json::Value {
 
 fn found(id: i64, title: &str, year: Option<u16>, monitored: bool) -> FoundItem {
     FoundItem {
-        id,
+        id: CuratorId::from(id),
         title: title.to_owned(),
         year,
         monitored,
+        has_file: None,
+        reference: None,
     }
 }
 
@@ -138,7 +140,10 @@ async fn a_book_s_history_is_what_bindery_recorded_of_it_alone() {
         part: None,
     };
     assert_eq!(
-        bindery(&fake).item_history(TitleKind::Books, 4).await.ok(),
+        bindery(&fake)
+            .item_history(TitleKind::Books, &CuratorId::from(4))
+            .await
+            .ok(),
         Some(vec![
             event(Outcome::Imported, "2026-11-02T10:00:00Z"),
             event(Outcome::DownloadFailed, "2026-11-01T12:00:00Z"),
@@ -148,7 +153,10 @@ async fn a_book_s_history_is_what_bindery_recorded_of_it_alone() {
         ])
     );
     assert_eq!(
-        bindery(&fake).item_history(TitleKind::Books, 0).await.ok(),
+        bindery(&fake)
+            .item_history(TitleKind::Books, &CuratorId::from(0))
+            .await
+            .ok(),
         Some(Vec::new())
     );
     assert_eq!(
@@ -161,7 +169,10 @@ async fn a_book_s_history_is_what_bindery_recorded_of_it_alone() {
 async fn a_book_s_queue_is_each_download_still_on_its_way_for_it() {
     let fake = Fake::always(queue());
     assert_eq!(
-        bindery(&fake).item_queue(TitleKind::Books, 4).await.ok(),
+        bindery(&fake)
+            .item_queue(TitleKind::Books, &CuratorId::from(4))
+            .await
+            .ok(),
         Some(vec![
             QueueItem {
                 part: None,
@@ -181,7 +192,10 @@ async fn a_book_s_queue_is_each_download_still_on_its_way_for_it() {
         ])
     );
     assert_eq!(
-        bindery(&fake).item_queue(TitleKind::Books, 6).await.ok(),
+        bindery(&fake)
+            .item_queue(TitleKind::Books, &CuratorId::from(6))
+            .await
+            .ok(),
         Some(Vec::new())
     );
 }
@@ -191,7 +205,7 @@ async fn a_book_has_no_parts_and_bindery_is_not_asked_for_any() {
     let fake = Fake::silent();
     assert_eq!(
         bindery(&fake)
-            .item_parts(TitleKind::Books, 4, Some(1))
+            .item_parts(TitleKind::Books, &CuratorId::from(4), Some(1))
             .await
             .ok(),
         Some(Vec::new())
@@ -208,15 +222,15 @@ async fn each_stuck_book_is_named_once_by_its_own_title_with_its_entry_and_relea
             StuckItem {
                 title: "Dune".to_owned(),
                 stage: Stage::Downloaded,
-                queued: Some(12),
-                title_id: Some(4),
+                queued: Some(CuratorId::from(12)),
+                title_id: Some(CuratorId::from(4)),
                 release: fingerprint("https://indexer/2"),
             },
             StuckItem {
                 title: "Emma".to_owned(),
                 stage: Stage::Downloading,
-                queued: Some(13),
-                title_id: Some(5),
+                queued: Some(CuratorId::from(13)),
+                title_id: Some(CuratorId::from(5)),
                 release: fingerprint("https://indexer/3"),
             },
         ])
@@ -296,9 +310,12 @@ async fn every_kind_but_books_is_unsupported_and_bindery_is_not_asked() {
         let answers = [
             asking.library(kind).await.err(),
             asking.find_items(kind, "Dune").await.err(),
-            asking.item_history(kind, 4).await.err(),
-            asking.item_queue(kind, 4).await.err(),
-            asking.item_parts(kind, 4, None).await.err(),
+            asking.item_history(kind, &CuratorId::from(4)).await.err(),
+            asking.item_queue(kind, &CuratorId::from(4)).await.err(),
+            asking
+                .item_parts(kind, &CuratorId::from(4), None)
+                .await
+                .err(),
             asking.stuck_items(kind).await.err(),
             asking.probe_releases(kind).await.err(),
         ];

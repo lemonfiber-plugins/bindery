@@ -1,0 +1,375 @@
+{
+  "port": 443,
+  "tls": true,
+  "headers": {},
+  "answers": [
+    {
+      "method": "GET",
+      "path": "/search.json",
+      "query": "q=conformance",
+      "status": 200,
+      "body": {
+        "numFound": 10313,
+        "start": 0,
+        "docs": [
+          {
+            "author_key": [
+              "OL954226A"
+            ],
+            "author_name": [
+              "P. S. Kalsi"
+            ],
+            "first_publish_year": 1990,
+            "isbn": [
+              "0470213612",
+              "9780470213612",
+              "8122410952"
+            ],
+            "key": "/works/OL4645173W",
+            "title": "Stereochemistry"
+          },
+          {
+            "author_key": [
+              "OL1077579A",
+              "OL2672701A",
+              "OL7561767A",
+              "OL9917192A"
+            ],
+            "author_name": [
+              "James P. Spradley",
+              "David W. McCurdy",
+              "Dianna Shandy",
+              "David McCurdy"
+            ],
+            "cover_i": 4650867,
+            "first_publish_year": 1971,
+            "isbn": [
+              "9780316807357",
+              "9781292027548",
+              "9781478651550"
+            ],
+            "key": "/works/OL15457677W",
+            "title": "Conformity and conflict"
+          },
+          {
+            "author_key": [
+              "OL711466A"
+            ],
+            "author_name": [
+              "Charles A. Kiesler"
+            ],
+            "cover_i": 6690649,
+            "first_publish_year": 1969,
+            "key": "/works/OL3909690W",
+            "title": "Conformity"
+          },
+          {
+            "author_key": [
+              "OL1963183A"
+            ],
+            "author_name": [
+              "Zeev Nehari"
+            ],
+            "cover_i": 314900,
+            "first_publish_year": 1952,
+            "isbn": [
+              "048661137X",
+              "9780486611372"
+            ],
+            "key": "/works/OL7014450W",
+            "title": "Conformal mapping"
+          },
+          {
+            "author_key": [
+              "OL500799A"
+            ],
+            "author_name": [
+              "Alice Chetwynd Ley"
+            ],
+            "cover_i": 13249407,
+            "first_publish_year": 1981,
+            "isbn": [
+              "9780727815798",
+              "9780708931509",
+              "0708931502"
+            ],
+            "key": "/works/OL3149455W",
+            "title": "A Conformable Wife"
+          },
+          {
+            "author_key": [
+              "OL7052381A"
+            ],
+            "author_name": [
+              "John Hornor Jacobs"
+            ],
+            "cover_i": 9919582,
+            "first_publish_year": 2015,
+            "isbn": [
+              "1467761826",
+              "076139009X",
+              "9781467779012"
+            ],
+            "key": "/works/OL20000237W",
+            "title": "The Conformity"
+          },
+          {
+            "author_key": [
+              "OL6876878A"
+            ],
+            "author_name": [
+              "Chris Guillebeau"
+            ],
+            "cover_i": 6676566,
+            "first_publish_year": 2010,
+            "isbn": [
+              "9780399536106",
+              "0399536108"
+            ],
+            "key": "/works/OL15598583W",
+            "title": "The Art of Non-Conformity"
+          },
+          {
+            "author_key": [
+              "OL954226A"
+            ],
+            "author_name": [
+              "P. S. Kalsi"
+            ],
+            "cover_i": 10089956,
+            "first_publish_year": 1990,
+            "isbn": [
+              "9788122401158",
+              "9781848290402",
+              "1848290403"
+            ],
+            "key": "/works/OL20795210W",
+            "title": "Stereochemistry"
+          },
+          {
+            "author_key": [
+              "OL842943A"
+            ],
+            "author_name": [
+              "Zick Rubin"
+            ],
+            "cover_i": 4472725,
+            "first_publish_year": 1974,
+            "isbn": [
+              "0132175967",
+              "0132176041",
+              "9780132175968"
+            ],
+            "key": "/works/OL4326406W",
+            "title": "Doing unto others"
+          },
+          {
+            "author_key": [
+              "OL234141A"
+            ],
+            "author_name": [
+              "Cass R. Sunstein"
+            ],
+            "cover_i": 8796699,
+            "first_publish_year": 2019,
+            "isbn": [
+              "9781479867837",
+              "1479867837"
+            ],
+            "key": "/works/OL20152134W",
+            "title": "Conformity"
+          },
+          {
+            "author_key": [
+              "OL117225A",
+              "OL6555226A"
+            ],
+            "author_name": [
+              "Charles Williams",
+              "Williams, Charles poet."
+            ],
+            "cover_i": 6262357,
+            "first_publish_year": 1917,
+            "isbn": [
+              "1933993332",
+              "9781933993331"
+            ],
+            "key": "/works/OL1155774W",
+            "title": "Poems of conformity"
+          },
+          {
+            "author_key": [
+              "OL155169A",
+              "OL3060728A",
+              "OL2390923A",
+              "OL6038779A",
+              "OL6034617A",
+              "OL5992064A",
+              "OL7551303A",
+              "OL4484042A",
+              "OL9168653A",
+              "OL12361042A",
+              "OL12373859A",
+              "OL154852A"
+            ],
+            "author_name": [
+              "Baron Georges Cuvier",
+              "Edward Griffith",
+              "Edward Pidgeon",
+              "Henry McMurtrie",
+              "Edward Blyth",
+              "John Edward Gray",
+              "George Robert Gray",
+              "P. A. Latreille",
+              "Metcalf Collection Ncrs",
+              "Henry 1793-1865 McMurtrie",
+              "Edward 1790-1858 Griffith",
+              "Charles Hamilton Smith"
+            ],
+            "cover_i": 5749265,
+            "first_publish_year": 1827,
+            "isbn": [
+              "1108049702",
+              "1021916366",
+              "9780461924992"
+            ],
+            "key": "/works/OL198898W",
+            "title": "The animal kingdom"
+          },
+          {
+            "author_key": [
+              "OL969040A"
+            ],
+            "author_name": [
+              "Jack Wohl"
+            ],
+            "cover_i": 6944607,
+            "first_publish_year": 1960,
+            "isbn": [
+              "9781013845741",
+              "9781014468369",
+              "1014468361"
+            ],
+            "key": "/works/OL4689964W",
+            "title": "The conformers"
+          },
+          {
+            "author_key": [
+              "OL14996728A"
+            ],
+            "author_name": [
+              "Ariel Sullivan"
+            ],
+            "first_publish_year": 2025,
+            "isbn": [
+              "9798217169894",
+              "9798217090990",
+              "1035072254"
+            ],
+            "key": "/works/OL42409476W",
+            "title": "Conform"
+          },
+          {
+            "author_key": [
+              "OL33819A"
+            ],
+            "author_name": [
+              "Murray R. Spiegel"
+            ],
+            "cover_i": 8731899,
+            "first_publish_year": 1964,
+            "isbn": [
+              "0070602301",
+              "9780070843905",
+              "0071615709"
+            ],
+            "key": "/works/OL509084W",
+            "title": "Complex Variables With an Introduction to Confo"
+          },
+          {
+            "author_key": [
+              "OL1517993A"
+            ],
+            "author_name": [
+              "Glenn Beck"
+            ],
+            "cover_i": 11609159,
+            "first_publish_year": 2014,
+            "isbn": [
+              "1442370823",
+              "9781442370821",
+              "1476773890"
+            ],
+            "key": "/works/OL19983432W",
+            "title": "Conform"
+          },
+          {
+            "author_key": [
+              "OL2864907A"
+            ],
+            "author_name": [
+              "Kenneth D. Boa"
+            ],
+            "cover_i": 170393,
+            "first_publish_year": 2001,
+            "isbn": [
+              "9780310238485",
+              "9780310244363",
+              "0310244366"
+            ],
+            "key": "/works/OL8549150W",
+            "title": "Conformed to His Image"
+          },
+          {
+            "author_key": [
+              "OL954226A"
+            ],
+            "author_name": [
+              "P. S. Kalsi"
+            ],
+            "first_publish_year": 2006,
+            "isbn": [
+              "9781781833063",
+              "1781833060",
+              "8122415644"
+            ],
+            "key": "/works/OL21694170W",
+            "title": "Stereochemistry Conformation and Mechanism"
+          },
+          {
+            "author_key": [
+              "OL26753A"
+            ],
+            "author_name": [
+              "Elizabeth George"
+            ],
+            "cover_i": 1489246,
+            "first_publish_year": 2001,
+            "isbn": [
+              "0789909340",
+              "9780789909343"
+            ],
+            "key": "/works/OL456444W",
+            "title": "Una Mujer Conforme Al Corazon De Dios"
+          },
+          {
+            "author_key": [
+              "OL1482468A"
+            ],
+            "author_name": [
+              "Matt Bernstein Sycamore"
+            ],
+            "cover_i": 838553,
+            "first_publish_year": 2006,
+            "isbn": [
+              "9781580051842",
+              "1580051847"
+            ],
+            "key": "/works/OL5969209W",
+            "title": "Nobody Passes"
+          }
+        ]
+      }
+    }
+  ]
+}

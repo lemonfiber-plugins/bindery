@@ -6,7 +6,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::credential::Holding;
 use lemonfiber_ports::http::Method;
-use lemonfiber_ports::service::{Claim, Failure, Owner, Ownership};
+use lemonfiber_ports::service::{Claim, Failure, Owner, Ownership, Unheld};
 use serde::Deserialize;
 
 use super::{unsupported, Bindery};
@@ -85,6 +85,10 @@ impl Ownership for Bindery {
     }
 
     async fn claimed_by(&self) -> Result<Option<String>, Failure> {
+        Err(unsupported(CLAIMED_WITH_OWN_SECRET))
+    }
+
+    async fn opt_out(&self) -> Result<Vec<Unheld>, Failure> {
         Err(unsupported(CLAIMED_WITH_OWN_SECRET))
     }
 }

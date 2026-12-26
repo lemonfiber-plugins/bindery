@@ -2,7 +2,8 @@ use lemonfiber_fixtures::http::{Answer, Fake};
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Kind, TitleKind};
 use lemonfiber_ports::service::{
-    CuratedTitle, DownloadState, Downloading, Failure, Fulfilling as _, Grabbed, TitleRequest,
+    CuratedTitle, CuratorId, DownloadState, Downloading, Failure, Fulfilling as _, Grabbed,
+    TitleRequest,
 };
 
 use super::super::queued::fingerprint;
@@ -67,7 +68,7 @@ async fn every_book_bindery_holds_is_a_title_under_its_own_id_with_no_catalogue_
     ));
     let title = |id: i64, title: &str, year, monitored, files| CuratedTitle {
         reference: 0,
-        id: Some(id),
+        id: Some(CuratorId::from(id)),
         title: title.to_owned(),
         year,
         monitored,
@@ -93,7 +94,10 @@ async fn a_book_it_holds_is_searched_for_and_grabbed_by_bindery_s_own_search() {
             Answer::reply(200, r#"{"results":{"4":{"ok":true,"queued":true}}}"#),
         ),
     ]);
-    assert!(bindery(&fake).search(TitleKind::Books, 4).await.is_ok());
+    assert!(bindery(&fake)
+        .search(TitleKind::Books, &CuratorId::from(4))
+        .await
+        .is_ok());
     assert_eq!(
         asked(&fake).last(),
         Some(&(
@@ -119,7 +123,12 @@ async fn a_search_bindery_refuses_or_does_not_answer_for_the_book_is_refused_in_
             (Method::Post, "/wanted/bulk", Answer::reply(200, said)),
         ]);
         assert!(
-            refused_with(bindery(&fake).search(TitleKind::Books, 4).await, words),
+            refused_with(
+                bindery(&fake)
+                    .search(TitleKind::Books, &CuratorId::from(4))
+                    .await,
+                words
+            ),
             "{said}"
         );
     }
@@ -129,11 +138,15 @@ async fn a_search_bindery_refuses_or_does_not_answer_for_the_book_is_refused_in_
 async fn a_book_bindery_does_not_hold_is_refused_before_anything_is_searched_or_grabbed() {
     let fake = Fake::always(Answer::reply(404, r#"{"error":"book not found"}"#));
     assert!(refused_with(
-        bindery(&fake).search(TitleKind::Books, 0).await,
+        bindery(&fake)
+            .search(TitleKind::Books, &CuratorId::from(0))
+            .await,
         "it holds no book as 0"
     ));
     assert!(refused_with(
-        bindery(&fake).grab(TitleKind::Books, 0, RELEASE).await,
+        bindery(&fake)
+            .grab(TitleKind::Books, &CuratorId::from(0), RELEASE)
+            .await,
         "it holds no book as 0"
     ));
     assert_eq!(
@@ -152,25 +165,25 @@ async fn what_it_is_downloading_is_each_download_for_a_book_not_yet_imported() {
         bindery(&fake).downloading(TitleKind::Books).await.ok(),
         Some(vec![
             Downloading {
-                title_id: 4,
+                title_id: CuratorId::from(4),
                 release: "Dune.EPUB".to_owned(),
                 bytes: 2000,
                 left: 1500,
                 expected: None,
                 state: DownloadState::Downloading,
                 download_id: Some("abc".to_owned()),
-                queued: Some(11),
+                queued: Some(CuratorId::from(11)),
                 episode: None,
             },
             Downloading {
-                title_id: 6,
+                title_id: CuratorId::from(6),
                 release: "Nameless".to_owned(),
                 bytes: 0,
                 left: 0,
                 expected: None,
                 state: DownloadState::Failed,
                 download_id: None,
-                queued: Some(14),
+                queued: Some(CuratorId::from(14)),
                 episode: None,
             },
         ])
@@ -191,7 +204,7 @@ async fn a_download_is_dropped_with_its_release_blocklisted_from_its_grab_and_fi
     ]);
     assert_eq!(
         bindery(&fake)
-            .unqueue(TitleKind::Books, 11, true)
+            .unqueue(TitleKind::Books, &CuratorId::from(11), true)
             .await
             .ok(),
         fingerprint(RELEASE)
@@ -214,7 +227,7 @@ async fn a_download_is_dropped_with_its_release_blocklisted_from_its_grab_and_fi
     ]);
     assert_eq!(
         bindery(&kept)
-            .unqueue(TitleKind::Books, 12, false)
+            .unqueue(TitleKind::Books, &CuratorId::from(12), false)
             .await
             .ok(),
         fingerprint("https://indexer/loose")
@@ -235,15 +248,21 @@ async fn a_download_that_cannot_be_dropped_as_asked_is_refused_before_anything_i
         (Method::Get, "/history", grabs("https://indexer/elsewhere")),
     ]);
     assert!(refused_with(
-        bindery(&fake).unqueue(TitleKind::Books, 0, true).await,
+        bindery(&fake)
+            .unqueue(TitleKind::Books, &CuratorId::from(0), true)
+            .await,
         "it holds no queue entry 0"
     ));
     assert!(refused_with(
-        bindery(&fake).unqueue(TitleKind::Books, 14, true).await,
+        bindery(&fake)
+            .unqueue(TitleKind::Books, &CuratorId::from(14), true)
+            .await,
         "names no release"
     ));
     assert!(refused_with(
-        bindery(&fake).unqueue(TitleKind::Books, 11, true).await,
+        bindery(&fake)
+            .unqueue(TitleKind::Books, &CuratorId::from(11), true)
+            .await,
         "nothing to blocklist it from"
     ));
     assert!(routes(&fake)
@@ -289,7 +308,7 @@ async fn a_release_is_grabbed_again_by_its_fingerprint_with_its_blocklist_entrie
     let release = fingerprint(RELEASE).unwrap_or_default();
     assert_eq!(
         bindery(&fake)
-            .grab(TitleKind::Books, 4, &release)
+            .grab(TitleKind::Books, &CuratorId::from(4), &release)
             .await
             .ok(),
         Some(Grabbed::Grabbed)
@@ -344,7 +363,7 @@ async fn a_release_no_indexer_offers_any_more_is_gone_with_its_own_blocklist_ent
     let release = fingerprint(RELEASE).unwrap_or_default();
     assert_eq!(
         bindery(&fake)
-            .grab(TitleKind::Books, 4, &release)
+            .grab(TitleKind::Books, &CuratorId::from(4), &release)
             .await
             .ok(),
         Some(Grabbed::Gone)
@@ -371,16 +390,38 @@ async fn every_kind_but_books_and_every_video_only_operation_is_unsupported_unas
     let unsupported = |answer: Option<Failure>| matches!(answer, Some(Failure::Unsupported { .. }));
     for kind in [TitleKind::Tv, TitleKind::Movies, TitleKind::Music] {
         assert!(unsupported(asking.titles(kind).await.err()));
-        assert!(unsupported(asking.search(kind, 4).await.err()));
+        assert!(unsupported(
+            asking.search(kind, &CuratorId::from(4)).await.err()
+        ));
         assert!(unsupported(asking.downloading(kind).await.err()));
-        assert!(unsupported(asking.unqueue(kind, 11, true).await.err()));
-        assert!(unsupported(asking.grab(kind, 4, RELEASE).await.err()));
+        assert!(unsupported(
+            asking.unqueue(kind, &CuratorId::from(11), true).await.err()
+        ));
+        assert!(unsupported(
+            asking.grab(kind, &CuratorId::from(4), RELEASE).await.err()
+        ));
     }
     for kind in Kind::ALL {
         assert!(unsupported(asking.catalogued(kind, 1).await.err()));
-        assert!(unsupported(asking.held_title(kind, 1).await.err()));
+        assert!(unsupported(
+            asking.held_title(kind, &CuratorId::from(1)).await.err()
+        ));
         assert!(unsupported(asking.request(kind, &request).await.err()));
-        assert!(unsupported(asking.remove(kind, 1).await.err()));
+        assert!(unsupported(
+            asking.remove(kind, &CuratorId::from(1)).await.err()
+        ));
     }
+    assert!(fake.requests().is_empty());
+}
+
+#[tokio::test]
+async fn an_id_bindery_did_not_assign_is_refused_before_anything_is_asked() {
+    let fake = Fake::silent();
+    assert!(refused_with(
+        bindery(&fake)
+            .search(TitleKind::Books, &CuratorId::from("dune"))
+            .await,
+        "not an id Bindery assigns"
+    ));
     assert!(fake.requests().is_empty());
 }
