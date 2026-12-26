@@ -6,10 +6,10 @@ use async_trait::async_trait;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Format, Kind, TitleKind};
 use lemonfiber_ports::service::{
-    AddPlan, Added, Carried, Carrying, Catalogue, CatalogueEntry, Category, ClientProbe,
-    Credential, CutoffUnmet, DownloadClient, Failure, Heard, Identity, Importing, Maintenance,
-    MusicQuality, QualityProfile, Record, Recounting, RegisteredClient, RegisteredFolder,
-    RootFolder,
+    AddPlan, Added, Carried, Carrying, Catalogue, CatalogueEntry, Category, Clearing, ClientProbe,
+    Credential, CuratedFile, CuratorId, CustomFormats, CutoffUnmet, DeletedFile, DownloadClient,
+    Failure, Heard, Identity, Importing, Maintenance, Matched, MusicQuality, QualityProfile,
+    Record, Recounting, RegisteredClient, RegisteredFolder, RootFolder, Scored,
 };
 use lemonfiber_ports::Client;
 use serde::Deserialize;
@@ -62,6 +62,8 @@ const NO_HARDLINKS: &str = "Bindery says nothing of whether it imports by hard l
 const NO_RECORDS: &str = "Bindery carries no records to or from another curator";
 
 const NO_MUSIC: &str = "Bindery files no music";
+
+const NO_FORMATS: &str = "Bindery holds no custom formats";
 
 const PINNED: u16 = 409;
 
@@ -258,6 +260,7 @@ impl Client for Bindery {
                     field: CATEGORY.to_owned(),
                     value: client.category,
                 }),
+                completed: None,
             })
             .collect())
     }
@@ -336,6 +339,37 @@ impl Carrying for Bindery {
 
     async fn carry(&self, _kind: Record, _item: &Carried) -> Result<(), Failure> {
         Err(unsupported(NO_RECORDS))
+    }
+}
+
+#[async_trait]
+impl CustomFormats for Bindery {
+    async fn custom_formats(&self) -> Result<Scored, Failure> {
+        Err(unsupported(NO_FORMATS))
+    }
+
+    async fn remove_custom_format(&self, _id: u32) -> Result<(), Failure> {
+        Err(unsupported(NO_FORMATS))
+    }
+
+    async fn matched(&self, _release: &str) -> Result<Matched, Failure> {
+        Err(unsupported(NO_FORMATS))
+    }
+}
+
+#[async_trait]
+impl Clearing for Bindery {
+    async fn files(&self, _kind: Kind, _id: &CuratorId) -> Result<Vec<CuratedFile>, Failure> {
+        Err(unsupported(BOOKS_ALONE))
+    }
+
+    async fn delete_files(
+        &self,
+        _kind: Kind,
+        _id: &CuratorId,
+        _files: &[CuratorId],
+    ) -> Result<Vec<DeletedFile>, Failure> {
+        Err(unsupported(BOOKS_ALONE))
     }
 }
 
