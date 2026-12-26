@@ -196,6 +196,7 @@ async fn a_book_lookup_answers_a_page_at_a_time_in_the_format_the_household_file
             cover: Some("https://covers.example/dune.jpg".to_owned()),
             format: Some("audiobook".to_owned()),
             state: CandidateState::MayAsk,
+            approximate: false,
         })
     );
     assert!(fake.asked_for("/api/v1/search/book?term=dune"));
@@ -461,6 +462,7 @@ async fn a_series_is_found_through_hardcover_and_stands_by_the_books_the_library
             cover: None,
             format: Some("ebook".to_owned()),
             state: CandidateState::PartlyHere,
+            approximate: false,
         })
     );
     assert_eq!(found.get(1).and_then(|one| one.by.clone()), None);

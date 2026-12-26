@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Kind, TitleKind};
 use lemonfiber_ports::service::{
-    CuratedTitle, Downloading, Failure, Fulfilling, Grabbed, TitleRequest,
+    CuratedTitle, CuratorId, Downloading, Failure, Fulfilling, Grabbed, TitleRequest,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -87,7 +87,7 @@ impl Book {
     fn curated(self) -> CuratedTitle {
         CuratedTitle {
             reference: UNREFERENCED,
-            id: Some(self.id),
+            id: Some(CuratorId::integer(self.id)),
             year: self.year().map(u32::from),
             monitored: self.monitored,
             files: self.files(),
@@ -109,13 +109,13 @@ impl Event {
 impl Download {
     fn downloading(self) -> Option<Downloading> {
         Some(Downloading {
-            title_id: self.book_id?,
+            title_id: CuratorId::integer(self.book_id?),
             bytes: self.bytes(),
             left: self.left(),
             expected: None,
             state: self.state(),
             download_id: self.download_id(),
-            queued: Some(self.id),
+            queued: Some(CuratorId::integer(self.id)),
             episode: None,
             release: self.title,
         })
@@ -182,7 +182,11 @@ impl Fulfilling for Bindery {
             .collect())
     }
 
-    async fn held_title(&self, _kind: Kind, _id: i64) -> Result<Option<CuratedTitle>, Failure> {
+    async fn held_title(
+        &self,
+        _kind: Kind,
+        _id: &CuratorId,
+    ) -> Result<Option<CuratedTitle>, Failure> {
         Err(unsupported(BOOKS_ALONE))
     }
 
@@ -190,8 +194,9 @@ impl Fulfilling for Bindery {
         Err(unsupported(BOOKS_ALONE))
     }
 
-    async fn search(&self, kind: TitleKind, id: i64) -> Result<(), Failure> {
+    async fn search(&self, kind: TitleKind, id: &CuratorId) -> Result<(), Failure> {
         books_alone(kind)?;
+        let id = self.own(id)?;
         self.holding(id).await?;
         let asked = json!({ "ids": [id], "action": SEARCHED });
         let mut answers: Answers = self
@@ -204,7 +209,7 @@ impl Fulfilling for Bindery {
         }
     }
 
-    async fn remove(&self, _kind: Kind, _id: i64) -> Result<(), Failure> {
+    async fn remove(&self, _kind: Kind, _id: &CuratorId) -> Result<(), Failure> {
         Err(unsupported(BOOKS_ALONE))
     }
 
@@ -219,8 +224,14 @@ impl Fulfilling for Bindery {
             .collect())
     }
 
-    async fn unqueue(&self, kind: TitleKind, id: i64, blocklist: bool) -> Result<String, Failure> {
+    async fn unqueue(
+        &self,
+        kind: TitleKind,
+        id: &CuratorId,
+        blocklist: bool,
+    ) -> Result<String, Failure> {
         books_alone(kind)?;
+        let id = self.own(id)?;
         let download = self
             .downloads()
             .await?
@@ -242,8 +253,14 @@ impl Fulfilling for Bindery {
         Ok(release)
     }
 
-    async fn grab(&self, kind: TitleKind, id: i64, release: &str) -> Result<Grabbed, Failure> {
+    async fn grab(
+        &self,
+        kind: TitleKind,
+        id: &CuratorId,
+        release: &str,
+    ) -> Result<Grabbed, Failure> {
         books_alone(kind)?;
+        let id = self.own(id)?;
         self.holding(id).await?;
         let found = self
             .releases(id)

@@ -414,6 +414,7 @@ fn book(reference: String, found: &Book, held: Option<&Book>, household: &str) -
             .or_else(|| held.and_then(|one| published(one.image_url.as_deref()))),
         format: Some(format_of(held, household)),
         state,
+        approximate: false,
     }
 }
 
@@ -429,6 +430,7 @@ fn author(reference: String, found: &Author, held: Option<&Author>, household: &
         state: held.map_or(CandidateState::MayAsk, |one| {
             of_many(one.books.iter(), one.monitored)
         }),
+        approximate: false,
     }
 }
 
@@ -458,6 +460,7 @@ fn series(
                 one.monitored || one.held().any(|book| book.monitored),
             )
         }),
+        approximate: false,
     }
 }
 

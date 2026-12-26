@@ -10,8 +10,8 @@ use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::TitleKind;
 use lemonfiber_ports::service::stage::{Outcome, HISTORY_HORIZON};
 use lemonfiber_ports::service::{
-    Failure, FoundItem, ItemPart, Pipeline, QualityReleases, QueueItem, ReleaseProbe, StuckItem,
-    TraceEvent,
+    CuratorId, Failure, FoundItem, ItemPart, Pipeline, QualityReleases, QueueItem, ReleaseProbe,
+    StuckItem, TraceEvent,
 };
 use lemonfiber_ports::Instant;
 use serde::Deserialize;
@@ -75,9 +75,11 @@ impl Book {
     fn found(self) -> FoundItem {
         FoundItem {
             year: self.year(),
-            id: self.id,
+            id: CuratorId::integer(self.id),
             title: self.title,
             monitored: self.monitored,
+            has_file: None,
+            reference: None,
         }
     }
 }
@@ -152,8 +154,13 @@ impl Pipeline for Bindery {
             .collect())
     }
 
-    async fn item_history(&self, kind: TitleKind, id: i64) -> Result<Vec<TraceEvent>, Failure> {
+    async fn item_history(
+        &self,
+        kind: TitleKind,
+        id: &CuratorId,
+    ) -> Result<Vec<TraceEvent>, Failure> {
         books_alone(kind)?;
+        let id = self.own(id)?;
         Ok(self
             .history_of(Some(id), None)
             .await?
@@ -168,8 +175,9 @@ impl Pipeline for Bindery {
             .collect())
     }
 
-    async fn item_queue(&self, kind: TitleKind, id: i64) -> Result<Vec<QueueItem>, Failure> {
+    async fn item_queue(&self, kind: TitleKind, id: &CuratorId) -> Result<Vec<QueueItem>, Failure> {
         books_alone(kind)?;
+        let id = self.own(id)?;
         Ok(self
             .downloads()
             .await?
@@ -186,7 +194,7 @@ impl Pipeline for Bindery {
     async fn item_parts(
         &self,
         kind: TitleKind,
-        _id: i64,
+        _id: &CuratorId,
         _season: Option<u32>,
     ) -> Result<Vec<ItemPart>, Failure> {
         books_alone(kind)?;
@@ -206,8 +214,8 @@ impl Pipeline for Bindery {
                 (!title.is_empty() && seen.insert(title.clone())).then(|| StuckItem {
                     title,
                     stage: download.stage(),
-                    queued: Some(download.id),
-                    title_id: download.book_id,
+                    queued: Some(CuratorId::integer(download.id)),
+                    title_id: download.book_id.map(CuratorId::integer),
                     release: download.release(),
                 })
             })

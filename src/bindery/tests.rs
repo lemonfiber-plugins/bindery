@@ -370,3 +370,14 @@ async fn the_account_bindery_is_claimed_through_is_named_by_no_outside_service()
     ));
     assert!(fake.requests().is_empty());
 }
+
+#[tokio::test]
+async fn the_account_bindery_is_claimed_through_is_opted_out_of_no_outside_service() {
+    use lemonfiber_ports::service::Ownership as _;
+    let fake = Fake::silent();
+    assert!(matches!(
+        bindery(&fake).opt_out().await,
+        Err(Failure::Unsupported { service, .. }) if service == "bindery"
+    ));
+    assert!(fake.requests().is_empty());
+}

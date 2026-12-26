@@ -7,7 +7,7 @@ use std::time::Duration;
 use lemonfiber_adapter_kit::credential::Holding;
 use lemonfiber_adapter_kit::endpoint::Endpoint;
 use lemonfiber_ports::http::{Http, Method, Request, Response, JSON};
-use lemonfiber_ports::service::Failure;
+use lemonfiber_ports::service::{CuratorId, Failure};
 
 mod collecting;
 mod curating;
@@ -27,6 +27,8 @@ const HEALTH: &str = "/api/v1/health";
 const KEY_HEADER: &str = "X-Api-Key";
 
 const CONTENT_TYPE: &str = "Content-Type";
+
+const NOT_ASSIGNED: &str = "that is not an id Bindery assigns";
 
 /// A client for one Bindery, presenting the key `held` supplies on every call, and
 /// claiming it for the administrator `username` and `password` supply.
@@ -147,7 +149,14 @@ impl Bindery {
         id.parse::<u64>()
             .ok()
             .filter(|numeric| *numeric > 0)
-            .ok_or_else(|| self.endpoint.refused("that is not an id Bindery assigns"))
+            .ok_or_else(|| self.endpoint.refused(NOT_ASSIGNED))
+    }
+
+    /// Bindery's own integer id, as a curator's id it answered names it.
+    fn own(&self, id: &CuratorId) -> Result<i64, Failure> {
+        id.as_str()
+            .parse::<i64>()
+            .map_err(|_| self.endpoint.refused(NOT_ASSIGNED))
     }
 }
 
