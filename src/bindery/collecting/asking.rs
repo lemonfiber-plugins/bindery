@@ -3,7 +3,7 @@
 //! author it adds; then searching where asked, and answering the candidate as it stands.
 
 use std::collections::BTreeSet;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use lemonfiber_contract::capabilities::books;
 use lemonfiber_ports::http::Method;
@@ -116,6 +116,7 @@ async fn added_book(
     reference: &Reference,
     filed: &Filed,
 ) -> Result<Option<Book>, Failure> {
+    let began = Instant::now();
     let found = bindery
         .found_book(reference)
         .await?
@@ -139,7 +140,7 @@ async fn added_book(
             Method::Post,
             ADD_BOOK,
             Some(body.to_string()),
-            ADDING_WITHIN,
+            ADDING_WITHIN.saturating_sub(began.elapsed()),
         )
         .await?;
     let added: Option<Added> = serde_json::from_str(&response.body).ok();

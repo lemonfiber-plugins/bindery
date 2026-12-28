@@ -3,6 +3,8 @@
 //! folder and quality profile Bindery holds, and those root folders and profiles. Series
 //! are found only through Hardcover.
 
+use std::time::Duration;
+
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::endpoint::form_encoded;
 use lemonfiber_ports::http::Method;
@@ -24,6 +26,8 @@ mod removing;
 mod wire;
 
 const PAGE: usize = 20;
+
+const FINDING_WITHIN: Duration = Duration::from_secs(25);
 
 const BOOK_SEARCH: &str = "/search/book";
 
@@ -76,8 +80,11 @@ impl Bindery {
         term: &str,
         what: &str,
     ) -> Result<Vec<T>, Failure> {
-        self.read(&format!("{path}?{}", form_encoded(&[("term", term)])), what)
-            .await
+        let path = format!("{path}?{}", form_encoded(&[("term", term)]));
+        let response = self
+            .answered_within(Method::Get, &path, None, FINDING_WITHIN)
+            .await?;
+        self.endpoint.decode(&response, what)
     }
 
     async fn household_format(&self) -> Result<String, Failure> {
@@ -151,11 +158,27 @@ impl Bindery {
     }
 
     async fn found_book(&self, reference: &Reference) -> Result<Option<Book>, Failure> {
-        let term = format!("{} {}", reference.word(0), reference.word(1));
-        let found: Vec<Book> = self.searched(BOOK_SEARCH, term.trim(), THE_BOOKS).await?;
-        Ok(found
-            .into_iter()
-            .find(|one| one.foreign_book_id == reference.id))
+        let title = format!("\"{}\"", reference.word(0).replace('"', " "));
+        let with_author = format!("{} {}", reference.word(0), reference.word(1));
+        let (by_title, with_author) = tokio::join!(
+            self.searched::<Book>(BOOK_SEARCH, &title, THE_BOOKS),
+            self.searched::<Book>(BOOK_SEARCH, with_author.trim(), THE_BOOKS),
+        );
+        let mut unread = None;
+        for found in [by_title, with_author] {
+            match found {
+                Ok(found) => {
+                    let one = found
+                        .into_iter()
+                        .find(|one| one.foreign_book_id == reference.id);
+                    if one.is_some() {
+                        return Ok(one);
+                    }
+                }
+                Err(why) => unread = Some(why),
+            }
+        }
+        unread.map_or(Ok(None), Err)
     }
 
     async fn found_author(&self, reference: &Reference) -> Result<Option<Author>, Failure> {

@@ -9,6 +9,7 @@ use serde_json::Value;
 
 use super::super::tests::bindery;
 use super::reference::Reference;
+use super::FINDING_WITHIN;
 
 pub(super) const DUNE: &str = "OL893414W";
 
@@ -541,6 +542,70 @@ async fn a_book_the_library_does_not_hold_is_found_again_by_its_words_or_is_noth
     );
     assert_eq!(missing.ok(), Some(None));
     assert!(fake.asked_for("/search/book?term=Dune+Frank+Herbert"));
+    assert!(fake.asked_for("/search/book?term=%22Dune%22"));
+}
+
+fn catalogue(by_title: Answer, with_author: Answer) -> Arc<Fake> {
+    rules(vec![
+        (Method::Get, "/api/v1/book?", ok(r#"{"items":[]}"#)),
+        (Method::Get, "/search/book?term=%22", by_title),
+        (Method::Get, "/search/book?term=", with_author),
+    ])
+}
+
+#[tokio::test]
+async fn a_book_either_search_finds_is_found_and_only_by_its_own_id() {
+    let found = || ok(&format!("[{}]", found_book(DUNE, "")));
+    let another = || ok(&format!("[{}]", found_book("OL9W", "")));
+    let failed = || Answer::unreached("timed out");
+    for (by_title, with_author, expected) in [
+        (found(), ok("[]"), Some(CandidateState::MayAsk)),
+        (ok("[]"), found(), Some(CandidateState::MayAsk)),
+        (found(), failed(), Some(CandidateState::MayAsk)),
+        (failed(), found(), Some(CandidateState::MayAsk)),
+        (another(), another(), None),
+    ] {
+        let fake = catalogue(by_title, with_author);
+        let candidate = bindery(&fake).candidate(BookUnit::Book, &dune()).await;
+        assert_eq!(
+            candidate.ok().map(|one| one.map(|one| one.state)),
+            Some(expected)
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_book_neither_search_finds_is_not_called_unknown_where_one_of_them_failed() {
+    let failed = || Answer::unreached("timed out");
+    for (by_title, with_author) in [(failed(), ok("[]")), (ok("[]"), failed())] {
+        let fake = catalogue(by_title, with_author);
+        assert!(bindery(&fake)
+            .candidate(BookUnit::Book, &dune())
+            .await
+            .is_err());
+    }
+}
+
+#[tokio::test]
+async fn a_title_is_searched_for_as_one_phrase_whatever_quotes_it_holds() {
+    let fake = catalogue(ok("[]"), ok("[]"));
+    let quoted = Reference::composed("dnb:1", &["Abitur \"Der Vorleser\"", "Lena Marquart"]);
+    let _ = bindery(&fake).candidate(BookUnit::Book, &quoted).await;
+    assert!(fake.asked_for("/search/book?term=%22Abitur++Der+Vorleser+%22"));
+}
+
+#[tokio::test]
+async fn a_search_waits_longer_than_bindery_gives_its_first_source() {
+    let fake = catalogue(ok("[]"), ok("[]"));
+    let _ = bindery(&fake).lookup(BookUnit::Book, "dune", None).await;
+    let _ = bindery(&fake).candidate(BookUnit::Book, &dune()).await;
+    let waits: Vec<_> = fake
+        .requests()
+        .into_iter()
+        .filter(|one| one.url.contains("/search/book"))
+        .map(|one| one.deadline)
+        .collect();
+    assert_eq!(waits, [Some(FINDING_WITHIN); 3]);
 }
 
 #[tokio::test]

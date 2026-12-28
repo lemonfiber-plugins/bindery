@@ -8,6 +8,7 @@ use serde_json::json;
 
 use super::super::super::tests::bindery;
 use super::super::asking::ADDING_WITHIN;
+use super::super::FINDING_WITHIN;
 use super::{
     asking, dune, found_author, found_book, found_series, held_book, herbert, in_turn, ok, refused,
     rules, saga, sent, DUNE, HERBERT, SERIES,
@@ -94,17 +95,15 @@ async fn a_book_bindery_holds_none_of_is_added_alone_its_new_author_filed_as_ask
         [json!({ "rootFolderId": 1, "qualityProfileId": 2 })]
     );
     assert!(sent(&fake, Method::Put, "/api/v1/book/").is_empty());
-    assert_eq!(
-        fake.requests()
-            .iter()
-            .filter_map(|one| one.deadline.map(|deadline| (one.url.clone(), deadline)))
-            .collect::<Vec<_>>(),
-        [(
-            "http://bindery:8787/api/v1/author/book".to_owned(),
-            ADDING_WITHIN
-        )]
-    );
-    assert!(ADDING_WITHIN < books::REQUEST_DEADLINE);
+    let adding = fake
+        .requests()
+        .into_iter()
+        .find(|one| one.url.ends_with("/author/book"))
+        .and_then(|one| one.deadline);
+    assert!(adding.is_some_and(|within| {
+        within < ADDING_WITHIN && within > ADDING_WITHIN.saturating_sub(FINDING_WITHIN)
+    }));
+    assert!(FINDING_WITHIN < ADDING_WITHIN && ADDING_WITHIN < books::REQUEST_DEADLINE);
 }
 
 #[tokio::test]
