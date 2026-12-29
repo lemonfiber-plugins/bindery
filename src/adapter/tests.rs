@@ -60,9 +60,9 @@ fn it_speaks_the_claim_the_pull_the_curator_and_the_books_contracts_and_names_th
         said.speaks,
         [
             "owner.claim@1",
-            "indexer.pull@1",
-            "library.curate@1",
-            "books.curate@1"
+            "indexer.pull@1.1",
+            "library.curate@1.5",
+            "books.curate@1.2"
         ]
     );
     assert_eq!(said.upstream, UPSTREAM);
