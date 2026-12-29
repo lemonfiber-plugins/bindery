@@ -1,5 +1,5 @@
 {
-  "recorded_from": "ghcr.io/vavallee/bindery@sha256:6f07142bec247e27bcbfb764e3f10068f13ba80a879791e3119550e062fd247a",
+  "recorded_from": "ghcr.io/vavallee/bindery@sha256:4384e85ff62ed4ffe7bb76b0e2401e61c7915d7d00db4b2bacc60de84754b359",
   "note": "The first page of books Bindery's metadata providers find for the case's words, none of them held, each named by its foreign id and the words that find it again, in the format a fresh Bindery files books in.",
   "request": {"method": "POST", "path": "/lemonfiber/books.curate/v1/lookup", "accept": "application/json"},
   "response": {
