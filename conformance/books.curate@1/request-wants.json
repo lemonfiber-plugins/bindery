@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/vavallee/bindery@sha256:4384e85ff62ed4ffe7bb76b0e2401e61c7915d7d00db4b2bacc60de84754b359",
+  "note": "The first book the lookup found, asked for in the root folder just registered and without a search: Bindery holds it and wants it.",
+  "request": {"method": "POST", "path": "/lemonfiber/books.curate/v1/request", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "json": {"by": "Marie-Christin Häge", "cover": null, "format": "ebook", "name": "Conformance checking visualizations: development, evaluation, and demonstration of a taxonomy", "reference": "<redacted>", "state": "asked", "year": 2025}
+  }
+}

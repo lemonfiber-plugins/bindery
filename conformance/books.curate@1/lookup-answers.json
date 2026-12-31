@@ -7,7 +7,7 @@
     "headers": {"content-type": "application/json"},
     "json": {
       "found": [
-        {"by": "Marie-Christin Häge", "cover": null, "format": "ebook", "name": "Conformance checking visualizations: development, evaluation, and demonstration of a taxonomy", "reference": "dnb:1379946476~Q29uZm9ybWFuY2UgY2hlY2tpbmcgdmlzdWFsaXphdGlvbnM6IGRldmVsb3BtZW50LCBldmFsdWF0aW9uLCBhbmQgZGVtb25zdHJhdGlvbiBvZiBhIHRheG9ub215~TWFyaWUtQ2hyaXN0aW4gSGHMiGdl", "state": "may-ask", "year": 2025},
+        {"by": "Marie-Christin Häge", "cover": null, "format": "ebook", "name": "Conformance checking visualizations: development, evaluation, and demonstration of a taxonomy", "reference": "<redacted>", "state": "may-ask", "year": 2025},
         {"by": "Jana-Rebecca Rehse", "cover": null, "format": "ebook", "name": "A task taxonomy for conformance checking", "reference": "dnb:1378256107~QSB0YXNrIHRheG9ub215IGZvciBjb25mb3JtYW5jZSBjaGVja2luZw~SmFuYS1SZWJlY2NhIFJlaHNl", "state": "may-ask", "year": 2025},
         {"by": "Eduardo Goulart Rocha", "cover": null, "format": "ebook", "name": "Abstract-and-compare stochastic conformance checking", "reference": "dnb:1395037256~QWJzdHJhY3QtYW5kLWNvbXBhcmUgc3RvY2hhc3RpYyBjb25mb3JtYW5jZSBjaGVja2luZw~RWR1YXJkbyBHb3VsYXJ0IFJvY2hh", "state": "may-ask", "year": 2025},
         {"by": "Petter Gottschalk", "cover": null, "format": "ebook", "name": "Corporate Conformance and the Social License: A Criminological Perspective", "reference": "dnb:1401787193~Q29ycG9yYXRlIENvbmZvcm1hbmNlIGFuZCB0aGUgU29jaWFsIExpY2Vuc2U6IEEgQ3JpbWlub2xvZ2ljYWwgUGVyc3BlY3RpdmU~UGV0dGVyIEdvdHRzY2hhbGs", "state": "may-ask", "year": 2025},

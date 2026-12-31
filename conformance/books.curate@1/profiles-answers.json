@@ -12,7 +12,7 @@
         {"id": 2, "name": "E-Book"},
         {"id": 3, "name": "Audiobook"}
       ],
-      "root_folders": ["/data/conformance"],
+      "root_folders": ["<redacted>"],
       "units": ["book", "author"]
     }
   }

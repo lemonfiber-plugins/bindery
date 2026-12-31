@@ -57,19 +57,19 @@ const NO_KIND: &str =
 pub(super) const BOOKS_ALONE: &str =
     "Bindery files books, which no kind of media this asks about is";
 
-const NO_HARDLINKS: &str = "Bindery says nothing of whether it imports by hard link";
+pub(super) const NO_HARDLINKS: &str = "Bindery says nothing of whether it imports by hard link";
 
-const NO_RECORDS: &str = "Bindery carries no records to or from another curator";
+pub(super) const NO_RECORDS: &str = "Bindery carries no records to or from another curator";
 
-const NO_MUSIC: &str = "Bindery files no music";
+pub(super) const NO_MUSIC: &str = "Bindery files no music";
 
-const NO_FORMATS: &str = "Bindery holds no custom formats";
+pub(super) const NO_FORMATS: &str = "Bindery holds no custom formats";
 
 const PINNED: u16 = 409;
 
 const PINNED_BY: &str = "Bindery keeps the download client while indexers are pinned to it:";
 
-const NOT_RECOUNTED: &str = "Bindery cannot post what it did to an address pinning its certificate, and this adapter does not read Bindery's history for the core";
+pub(super) const NOT_RECOUNTED: &str = "Bindery cannot post what it did to an address pinning its certificate, and this adapter does not read Bindery's history for the core";
 
 #[derive(Deserialize)]
 struct Status {

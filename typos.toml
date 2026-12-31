@@ -13,7 +13,10 @@ komga = "komga"
 Komga = "Komga"
 gotson = "gotson"
 
+# The ending of the metadata file Bindery keeps beside a book.
+opf = "opf"
+
 [files]
 # The titles and names Bindery's metadata providers answer a lookup with, and their
 # stand-ins answer, as their authors spell them.
-extend-exclude = ["conformance/books.curate@1/lookup-answers.json", "stand-ins/"]
+extend-exclude = ["conformance/books.curate@1/", "stand-ins/"]

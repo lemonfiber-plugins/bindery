@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/vavallee/bindery@sha256:4384e85ff62ed4ffe7bb76b0e2401e61c7915d7d00db4b2bacc60de84754b359",
+  "note": "No file: a fresh Bindery holds nothing the case names, so removing it deletes none.",
+  "request": {"method": "POST", "path": "/lemonfiber/books.curate/v1/files", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "json": []
+  }
+}

@@ -50,6 +50,26 @@ book's own.
   holds under its Hardcover id where it held one when asked. A later book by an
   author outside the series' first authors is missed.
 
+## Which files a removal deletes
+
+Asked where the files are that removing a book, an author or a series deletes, the adapter
+names what Bindery would delete and nothing else:
+
+- **A file** Bindery tracks for the book. Bindery also deletes every book file beside it
+  that has its name but for the ending, so where one stands there that the book does not
+  track, the answer is that it is not known.
+- **A folder** Bindery tracks for the book, where everything in it is that one book's: at
+  most one audio file and one ebook of the same name, with their cover and metadata.
+  Bindery leaves any other folder standing with every file in it, since the folder may hold
+  another book.
+- **The books of each author** who is removed with what was asked for, those Bindery leaves
+  out of its lists included.
+
+**An audiobook in several tracks stays in its folder** when its book is removed: Bindery
+cannot tell the tracks of one book from several books, so it deletes none of them. Where a
+folder of what is asked about stays like that, the adapter answers that it is not known
+which files go, never a part of them, and the files are yours to delete.
+
 ## What the trace reads
 
 The trace, queue health and the stuck list follow a book through `library.curate`,
@@ -89,6 +109,7 @@ answered unsupported.
 | `Dockerfile` | The adapter's image |
 | `targets.toml` | The lemonfiber its checks run against, and the core the adapter is built on |
 | `proofs.json` | What those checks said, committed |
+| `status.toml` | Each requirement this repository carries a share of, how far that share is, and what shows it |
 
 ## Checks
 

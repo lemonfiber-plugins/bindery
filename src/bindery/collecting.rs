@@ -21,8 +21,10 @@ use wire::{published, Author, Disabled, FoundSeries, Offered, Series, Setting, W
 pub(super) use wire::{Book, Page};
 
 mod asking;
+mod filing;
 mod reference;
 mod removing;
+mod standing;
 mod wire;
 
 const PAGE: usize = 20;
@@ -355,6 +357,10 @@ impl BookCurating for Bindery {
 
     async fn remove(&self, unit: BookUnit, reference: &str) -> Result<(), Failure> {
         removing::remove(self, unit, reference).await
+    }
+
+    async fn files(&self, unit: BookUnit, reference: &str) -> Result<Vec<String>, Failure> {
+        filing::files(self, unit, reference).await
     }
 
     async fn profiles(&self) -> Result<AskedWith, Failure> {
