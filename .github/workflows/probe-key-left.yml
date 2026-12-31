@@ -1,0 +1,122 @@
+name: probe-key-left
+# Writes the contract files anew, then clippy over every target and every test, on the branch that asks.
+on:
+  push:
+    branches: [probe/key-left]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: clippy and contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/lemonfiber
+          ref: 701446615371ff2df9b93df15f292558a0375f09
+          persist-credentials: false
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+      - uses: taiki-e/install-action@75a348306ce8f67c0b06fc62c32a8546140ba955 # cargo-llvm-cov
+        with:
+          tool: cargo-llvm-cov,cargo-nextest,just
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Check
+        if: always()
+        run: cargo check --all-targets --workspace --keep-going
+      - name: The crates an adapter pins, without what only tests pull in
+        if: always()
+        run: |
+          for one in ports contract adapter-kit fixtures plugin pinned; do
+            cargo check --lib -p "lemonfiber-$one" || red=1
+          done
+          exit "${red:-0}"
+      - name: Clippy
+        if: always()
+        run: cargo clippy --all-targets --workspace --keep-going -- -D warnings
+      - name: Every generated file
+        if: always()
+        run: |
+          set -uo pipefail
+          for made in capability-contracts contract surface codes reference capabilities shapes plugin-schema stack-schema extension-points bundled-claims; do
+            just "$made" || echo "::error::just $made failed"
+          done
+          LEMONFIBER_BLESS_GOLDEN=1 cargo test --quiet --locked -p lemonfiber-core --test integration golden || echo "::error::golden failed"
+          LEMONFIBER_BLESS_GOLDEN=1 cargo test --quiet --locked -p lemonfiber-core --test integration one_generated_project || echo "::error::one_generated_project failed"
+          git add -A . ':!contract.patch'
+          git diff --cached --binary > ../contract.patch; mv ../contract.patch contract.patch
+          echo "GENERATED FILES THAT DIFFER:"; git diff --cached --stat | tail -40
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: contract
+          path: contract.patch
+
+
+  tests:
+    name: every test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/lemonfiber
+          ref: 701446615371ff2df9b93df15f292558a0375f09
+          persist-credentials: false
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+      - uses: taiki-e/install-action@75a348306ce8f67c0b06fc62c32a8546140ba955 # cargo-llvm-cov
+        with:
+          tool: cargo-llvm-cov,cargo-nextest,just
+      - name: The new test
+        run: cargo test --locked -p lemonfiber --test integration a_reading_is_one_document -- --nocapture
+      - name: Every test
+        if: always()
+        run: cargo nextest run --workspace --locked --no-fail-fast
+
+  without:
+    name: red without the cure
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/lemonfiber
+          ref: 701446615371ff2df9b93df15f292558a0375f09
+          persist-credentials: false
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+      - uses: taiki-e/install-action@75a348306ce8f67c0b06fc62c32a8546140ba955 # cargo-llvm-cov
+        with:
+          tool: cargo-llvm-cov,cargo-nextest,just
+      - name: Each cure taken away turns its test red
+        run: |
+          set -uo pipefail
+          left=0
+          red() {
+            sed -i "$2" "$1"
+            if git diff --quiet; then echo "::error::nothing taken away in $1"; left=1; return; fi
+            if cargo test --locked -p "$3" "${@:5}" "$4" > out.txt 2>&1; then echo "::error::NOT RED: $4"; left=1; fi
+            grep -E '^(test |error)' out.txt | head -20
+            grep -qE '^test .* FAILED' out.txt || { echo "::error::no test failed: $4"; tail -40 out.txt; left=1; }
+            git checkout -q -- .
+          }
+          C=crates/lemonfiber-core/src
+          red $C/seed/run/decline.rs 's/wirings.push(kept_there(\&one.name, why));/let _ = why;/' lemonfiber-core a_key_left_behind_is_said_under_the_server --lib
+          red $C/seed/run/decline.rs 's/noted(ctx, server, decline.as_ref(), \&mut wiring).await;/let _ = \&mut wiring;/' lemonfiber-core the_key_is_taken_off_the_server_the_household_left --lib
+          red $C/app/keys_handed.rs 's/Ok(others) if others.is_empty() => Stands::Gone,/Ok(_) => Stands::Gone,/' lemonfiber-core a_key_left_behind_is_said_under_the_server --lib
+          red $C/app/invite/declining.rs 's/reaching::asked(ctx, &fillers, (filler, declining.as_ref())).await?;//' lemonfiber-core a_page_that_cannot_reach_the_media_server --test integration
+          red $C/app/invite/declining/reaching.rs 's/Some(host) => containers.iter().find(|container| container.id == host)?,/Some(_) => own,/' lemonfiber-core a_service_inside_another_is_on --lib
+          exit $left
