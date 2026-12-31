@@ -1,0 +1,69 @@
+name: probe-decline
+# Writes the contract files anew, then clippy over every target and every test, on the branch that asks.
+on:
+  push:
+    branches: [probe/decline-cures]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: red proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/lemonfiber-decline
+          ref: 2d545953be2cbb2c6582e8fb48eeed119c01ece8
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+      - uses: taiki-e/install-action@75a348306ce8f67c0b06fc62c32a8546140ba955 # cargo-llvm-cov
+        with:
+          tool: cargo-llvm-cov,cargo-nextest,just
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        if: always()
+        run: cargo clippy --locked --all-targets --keep-going -- -D warnings
+      - name: Tests
+        if: always()
+        run: cargo nextest run --locked --no-fail-fast
+      - name: Lines no test runs
+        if: always()
+        run: |
+          cargo llvm-cov nextest --locked --json --output-path report.json || true
+          cargo llvm-cov report --show-missing-lines | grep -A30 -i 'uncovered' | sed 's/^/## /' || true
+          cargo llvm-cov report --lcov | awk -F: '/^SF/{f=$2} /^DA/{split($2,d,","); if(d[2]==0) print "## never run", f, d[1]}' | grep -v 'main.rs' || true
+          python3 -c "import json;[print('##', f['filename'].split('/src/')[-1], f['summary']['lines']) for r in json.load(open('report.json'))['data'] for f in r['files'] if f['summary']['lines']['count']>f['summary']['lines']['covered']]"
+
+  live:
+    name: on ${{ matrix.server }}
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        server: ["10.11.11", "12.4", emby]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/lemonfiber-decline
+          ref: 2d545953be2cbb2c6582e8fb48eeed119c01ece8
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: The program
+        run: cargo build --locked
+      - name: What seals a password
+        run: python3 -c 'import cryptography' || sudo apt-get install -y python3-cryptography
+      - name: On a real media server
+        env:
+          SERVER: ${{ matrix.server }}
+        run: python3 live/live.py "${SERVER}" "${PWD}/target/debug/decline"
