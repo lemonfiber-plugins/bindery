@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use lemonfiber_adapter_kit::credential::Holding;
+use lemonfiber_adapter_kit::credential::{AccountHolding, Holding};
 use lemonfiber_adapter_kit::endpoint::Endpoint;
 use lemonfiber_ports::http::{Http, Method, Request, Response, JSON};
 use lemonfiber_ports::service::{CuratorId, Failure};
@@ -28,33 +28,32 @@ const KEY_HEADER: &str = "X-Api-Key";
 
 const CONTENT_TYPE: &str = "Content-Type";
 
+const NO_KEY: &str = "this adapter holds no key for Bindery";
+
 const NOT_ASSIGNED: &str = "that is not an id Bindery assigns";
 
 /// A client for one Bindery, presenting the key `held` supplies on every call, and
-/// claiming it for the administrator `username` and `password` supply.
+/// claiming it for the administrator `account` supplies.
 pub struct Bindery {
     endpoint: Endpoint,
     held: Arc<dyn Holding>,
-    username: Arc<dyn Holding>,
-    password: Arc<dyn Holding>,
+    account: Arc<dyn AccountHolding>,
 }
 
 impl Bindery {
     /// The Bindery reached at `base` over `http`, asked with the key `held` supplies and
-    /// claimed for the administrator `username` and `password` supply.
+    /// claimed for the administrator `account` supplies.
     #[must_use]
     pub fn new(
         http: Arc<dyn Http>,
         base: impl Into<String>,
         held: Arc<dyn Holding>,
-        username: Arc<dyn Holding>,
-        password: Arc<dyn Holding>,
+        account: Arc<dyn AccountHolding>,
     ) -> Self {
         Self {
             endpoint: Endpoint::new(http, base, SERVICE),
             held,
-            username,
-            password,
+            account,
         }
     }
 
@@ -74,11 +73,15 @@ impl Bindery {
             .is_ok_and(|response| response.is_success())
     }
 
+    /// The key this adapter holds for Bindery.
+    fn key(&self) -> Result<String, Failure> {
+        self.held
+            .key()
+            .map_err(|why| self.endpoint.refused(&format!("{NO_KEY}: {why}")))
+    }
+
     fn keyed(&self, method: Method, path: &str, body: Option<String>) -> Result<Request, Failure> {
-        let key = self.held.key().map_err(|why| {
-            self.endpoint
-                .refused(&format!("this adapter holds no key for Bindery: {why}"))
-        })?;
+        let key = self.key()?;
         let mut headers = vec![(KEY_HEADER.to_owned(), key)];
         if body.is_some() {
             headers.push((CONTENT_TYPE.to_owned(), JSON.to_owned()));
