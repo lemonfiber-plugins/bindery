@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
+use lemonfiber_adapter_kit::credential::Account;
 use lemonfiber_contract::adapter::{about_path, ready_path, About};
 use lemonfiber_fixtures::http::{Answer, Fake};
 use tower::ServiceExt as _;
@@ -18,8 +19,10 @@ fn bindery(fake: &Arc<Fake>) -> Arc<Bindery> {
         fake.clone(),
         ADDRESS,
         Arc::new(('a'..='p').collect::<String>()),
-        Arc::new(('q'..='x').collect::<String>()),
-        Arc::new(('A'..='P').collect::<String>()),
+        Arc::new(Account {
+            username: ('q'..='x').collect(),
+            password: ('A'..='P').collect(),
+        }),
     ))
 }
 

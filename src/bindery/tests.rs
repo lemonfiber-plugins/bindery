@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use lemonfiber_adapter_kit::credential::Account;
 use lemonfiber_fixtures::http::{Answer, Fake};
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::service::{
@@ -14,6 +15,15 @@ pub(super) const USERNAME: &str = "qrstuvwx";
 
 pub(super) const PASSWORD: &str = "ABCDEFGHIJKLMNOP";
 
+/// A directory that holds no account.
+struct Unheld;
+
+impl lemonfiber_adapter_kit::credential::AccountHolding for Unheld {
+    fn account(&self) -> Result<Account, String> {
+        Err("upstream.json could not be read: not found".to_owned())
+    }
+}
+
 struct Missing;
 
 impl lemonfiber_adapter_kit::credential::Holding for Missing {
@@ -27,8 +37,10 @@ pub(super) fn bindery(fake: &Arc<Fake>) -> Bindery {
         fake.clone(),
         "http://bindery:8787",
         Arc::new(KEY.to_owned()),
-        Arc::new(USERNAME.to_owned()),
-        Arc::new(PASSWORD.to_owned()),
+        Arc::new(Account {
+            username: USERNAME.to_owned(),
+            password: PASSWORD.to_owned(),
+        }),
     )
 }
 
@@ -204,8 +216,10 @@ async fn without_a_key_nothing_is_asked_and_the_refusal_names_no_part_of_one() {
         fake.clone(),
         "http://bindery:8787",
         Arc::new(Missing),
-        Arc::new(USERNAME.to_owned()),
-        Arc::new(PASSWORD.to_owned()),
+        Arc::new(Account {
+            username: USERNAME.to_owned(),
+            password: PASSWORD.to_owned(),
+        }),
     );
     assert!(matches!(
         keyless.aggregators().await,
@@ -251,6 +265,109 @@ const FRESH: &str = r#"{"authenticated":false,"setupRequired":true,"mode":"enabl
 
 const SET_UP: &str = r#"{"authenticated":false,"setupRequired":false,"mode":"enabled"}"#;
 
+const HELD_BY_ADMINISTRATOR: &str = r#"{"authenticated":true,"setupRequired":false,"username":"qrstuvwx","role":"admin","mode":"enabled"}"#;
+
+const ANSWERING_TO_OURS: &str =
+    r#"{"mode":"enabled","apiKey":"abcdefghijklmnop","username":"qrstuvwx"}"#;
+
+fn signed_in() -> Answer {
+    Answer::Headed {
+        status: 200,
+        headers: vec![(
+            "Set-Cookie".to_owned(),
+            "bindery_session=opened; Path=/; HttpOnly; SameSite=Lax".to_owned(),
+        )],
+        body: r#"{"ok":true,"username":"qrstuvwx"}"#.to_owned(),
+    }
+}
+
+fn refused_saying(outcome: Result<impl std::fmt::Debug, Failure>, said: &str) -> bool {
+    matches!(outcome, Err(Failure::Refused { detail, .. }) if detail.contains(said))
+}
+
+#[tokio::test]
+async fn only_an_account_that_administers_it_is_ours() {
+    use lemonfiber_ports::service::{Owner, Ownership as _};
+    for role in ["user", "requester", ""] {
+        let member = Fake::in_turn(vec![
+            Answer::reply(200, SET_UP),
+            signed_in(),
+            Answer::reply(
+                200,
+                format!(r#"{{"authenticated":true,"username":"reader","role":"{role}"}}"#),
+            ),
+        ]);
+        assert!(
+            matches!(bindery(&member).owner().await, Ok(Owner::Theirs)),
+            "{role}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_account_bindery_does_not_describe_is_refused_and_never_ours() {
+    use lemonfiber_ports::service::Ownership as _;
+    let anybody =
+        r#"{"authenticated":true,"setupRequired":false,"role":"admin","mode":"disabled"}"#;
+    for (login, status, said) in [
+        (signed_in(), Answer::reply(200, anybody), "whose session"),
+        (
+            signed_in(),
+            Answer::reply(200, "nope"),
+            "signed in could not be read",
+        ),
+        (
+            Answer::reply(200, r#"{"ok":true}"#),
+            Answer::reply(200, HELD_BY_ADMINISTRATOR),
+            "opened no session",
+        ),
+    ] {
+        let fake = Fake::in_turn(vec![Answer::reply(200, SET_UP), login, status]);
+        assert!(refused_saying(bindery(&fake).owner().await, said), "{said}");
+    }
+}
+
+#[tokio::test]
+async fn a_bindery_answering_to_another_key_is_refused_asking_for_it_and_never_ours() {
+    use lemonfiber_ports::service::Ownership as _;
+    for (config, expected) in [
+        (
+            Answer::reply(200, r#"{"mode":"enabled","apiKey":"another-key"}"#),
+            "answers its API to another key",
+        ),
+        (
+            Answer::reply(200, "nope"),
+            "answers its API to could not be read",
+        ),
+        (Answer::reply(500, "another-key"), "HTTP 500"),
+    ] {
+        let fake = Fake::in_turn(vec![
+            Answer::reply(200, SET_UP),
+            signed_in(),
+            Answer::reply(200, HELD_BY_ADMINISTRATOR),
+            config,
+        ]);
+        let said = format!("{:?}", bindery(&fake).owner().await);
+        assert!(said.contains(expected), "{said}");
+        assert!(!said.contains("another-key") && !said.contains(KEY));
+    }
+}
+
+#[tokio::test]
+async fn no_refusal_repeats_the_account_bindery_said_back() {
+    use lemonfiber_ports::service::Ownership as _;
+    let echo = format!("no such account {USERNAME} with {PASSWORD}");
+    let signing = Fake::in_turn(vec![Answer::reply(200, SET_UP), Answer::reply(400, &echo)]);
+    let claiming = Fake::in_turn(vec![Answer::reply(200, FRESH), Answer::reply(400, &echo)]);
+    for said in [
+        format!("{:?}", bindery(&signing).owner().await),
+        format!("{:?}", bindery(&claiming).claim().await),
+    ] {
+        assert!(said.contains("HTTP 400"), "{said}");
+        assert!(!said.contains(USERNAME) && !said.contains(PASSWORD));
+    }
+}
+
 fn administrator() -> serde_json::Value {
     serde_json::json!({ "username": USERNAME, "password": PASSWORD })
 }
@@ -267,7 +384,9 @@ async fn a_bindery_nobody_has_set_up_is_open_and_one_set_up_is_ours_only_where_t
     );
     let ours = Fake::in_turn(vec![
         Answer::reply(200, SET_UP),
-        Answer::reply(200, r#"{"ok":true}"#),
+        signed_in(),
+        Answer::reply(200, HELD_BY_ADMINISTRATOR),
+        Answer::reply(200, ANSWERING_TO_OURS),
     ]);
     assert!(matches!(bindery(&ours).owner().await, Ok(Owner::Ours)));
     assert_eq!(
@@ -278,10 +397,26 @@ async fn a_bindery_nobody_has_set_up_is_open_and_one_set_up_is_ours_only_where_t
             Some(administrator())
         ))
     );
-    for refused in [401, 403] {
-        let theirs = Fake::in_turn(vec![Answer::reply(200, SET_UP), Answer::reply(refused, "")]);
-        assert!(matches!(bindery(&theirs).owner().await, Ok(Owner::Theirs)));
-    }
+    let on_session: Vec<_> = ours
+        .requests()
+        .into_iter()
+        .skip(2)
+        .map(|one| (one.url, one.headers))
+        .collect();
+    assert_eq!(
+        on_session,
+        ["status", "config"].map(|path| (
+            format!("http://bindery:8787/api/v1/auth/{path}"),
+            vec![("Cookie".to_owned(), "bindery_session=opened".to_owned())]
+        ))
+    );
+    let theirs = Fake::in_turn(vec![Answer::reply(200, SET_UP), Answer::reply(401, "")]);
+    assert!(matches!(bindery(&theirs).owner().await, Ok(Owner::Theirs)));
+    let passwordless = Fake::in_turn(vec![Answer::reply(200, SET_UP), Answer::reply(403, "")]);
+    assert!(refused_saying(
+        bindery(&passwordless).owner().await,
+        "takes no sign-in with a password"
+    ));
     let limited = Fake::in_turn(vec![Answer::reply(200, SET_UP), Answer::reply(429, "")]);
     assert!(matches!(
         bindery(&limited).owner().await,
@@ -350,8 +485,7 @@ async fn without_the_administrator_nothing_is_set_up_and_the_refusal_names_no_pa
         fake.clone(),
         "http://bindery:8787",
         Arc::new(KEY.to_owned()),
-        Arc::new(USERNAME.to_owned()),
-        Arc::new(Missing),
+        Arc::new(Unheld),
     );
     assert!(matches!(
         nameless.claim().await,
@@ -380,4 +514,54 @@ async fn the_account_bindery_is_claimed_through_is_opted_out_of_no_outside_servi
         Err(Failure::Unsupported { service, .. }) if service == "bindery"
     ));
     assert!(fake.requests().is_empty());
+}
+
+/// Each account as the core hands it over: written into a directory's `upstream.json` and
+/// read back from there. A name with a space and quotes, and an email address, each with a
+/// password holding a space, quotes and letters outside ASCII.
+fn handed_over() -> Vec<(Account, lemonfiber_adapter_kit::credential::UpstreamAccount)> {
+    use lemonfiber_contract::adapter::{UPSTREAM_FILE, UPSTREAM_PASSWORD, UPSTREAM_USERNAME};
+    [r#"Jane "J" Doe"#, "jane.doe@example.org"]
+        .iter()
+        .enumerate()
+        .map(|(at, name)| {
+            let account = Account {
+                username: (*name).to_owned(),
+                password: r#"pä "ss":w/ørd '&=+!"#.to_owned(),
+            };
+            let directory =
+                std::env::temp_dir().join(format!("bindery-adapter-{}-{at}", std::process::id()));
+            assert!(std::fs::create_dir_all(&directory).is_ok());
+            let written = serde_json::json!({
+                UPSTREAM_USERNAME: account.username,
+                UPSTREAM_PASSWORD: account.password,
+            });
+            assert!(std::fs::write(directory.join(UPSTREAM_FILE), written.to_string()).is_ok());
+            let held =
+                lemonfiber_adapter_kit::credential::UpstreamAccount::in_directory(&directory);
+            (account, held)
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn an_account_is_presented_as_it_is_spelled() {
+    use lemonfiber_ports::service::Ownership as _;
+    for (account, held) in handed_over() {
+        let fake = Fake::in_turn(vec![Answer::reply(200, SET_UP), Answer::reply(401, "")]);
+        let theirs = Bindery::new(
+            fake.clone(),
+            "http://bindery:8787",
+            Arc::new(KEY.to_owned()),
+            Arc::new(held),
+        );
+        assert!(theirs.owner().await.is_ok());
+        assert_eq!(
+            asked(&fake).pop().and_then(|(_, _, body)| body),
+            Some(serde_json::json!({
+                "username": account.username,
+                "password": account.password,
+            }))
+        );
+    }
 }
