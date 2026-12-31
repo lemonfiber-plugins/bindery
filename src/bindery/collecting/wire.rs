@@ -58,6 +58,50 @@ pub(in crate::bindery) struct Book {
     pub(in crate::bindery) ebook_file_path: String,
     #[serde(default)]
     pub(in crate::bindery) audiobook_file_path: String,
+    #[serde(default, rename = "bookFiles")]
+    pub(super) tracked: Vec<Tracked>,
+}
+
+/// One file or folder Bindery tracks for a book.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub(in crate::bindery) struct Tracked {
+    pub(super) path: String,
+}
+
+/// The files of a book behind one path it tracks, each named from that path down.
+#[derive(Debug, Default, Deserialize)]
+pub(super) struct Listing {
+    pub(super) files: Vec<Listed>,
+    #[serde(default)]
+    pub(super) truncated: bool,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub(super) struct Listed {
+    pub(super) name: String,
+}
+
+/// What Bindery finds in a folder whoever tracks it: each book file directly in it, and what
+/// each folder in it holds.
+#[derive(Debug, Default, Deserialize)]
+pub(super) struct Scan {
+    pub(super) items: Vec<Unit>,
+    #[serde(default)]
+    pub(super) truncated: bool,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct Unit {
+    pub(super) path: String,
+    #[serde(default)]
+    pub(super) detected_format: String,
+}
+
+/// The library folders Bindery files into.
+#[derive(Debug, Default, Deserialize)]
+pub(super) struct Roots {
+    pub(super) directories: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -166,15 +210,18 @@ pub(super) struct Added {
 
 impl Book {
     pub(super) fn here(&self) -> bool {
-        self.status == IMPORTED
-            || (self.status == WANTED
-                && [
-                    &self.file_path,
-                    &self.ebook_file_path,
-                    &self.audiobook_file_path,
-                ]
-                .iter()
-                .any(|path| !path.is_empty()))
+        self.status == IMPORTED || (self.status == WANTED && self.filed())
+    }
+
+    /// Whether Bindery says where any file of it is.
+    pub(super) fn filed(&self) -> bool {
+        [
+            &self.file_path,
+            &self.ebook_file_path,
+            &self.audiobook_file_path,
+        ]
+        .iter()
+        .any(|path| !path.is_empty())
     }
 
     pub(super) fn counted(&self) -> bool {

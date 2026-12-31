@@ -12,6 +12,7 @@ use lemonfiber_ports::service::{CuratorId, Failure};
 mod collecting;
 mod curating;
 mod fulfilling;
+pub(crate) mod offering;
 mod owning;
 mod pulling;
 mod queued;
@@ -168,6 +169,7 @@ fn unsupported(detail: &str) -> Failure {
     Failure::Unsupported {
         service: SERVICE.to_owned(),
         detail: detail.to_owned(),
+        behind: None,
     }
 }
 

@@ -10,7 +10,7 @@ use lemonfiber_ports::service::{BookUnit, Failure};
 
 use super::asking::SERIES_ONLY;
 use super::reference::Reference;
-use super::wire::Book;
+use super::wire::{Author, Book, Series};
 use super::{words, Bindery, AUTHORS, BOOKS, SERIES};
 
 const WITH_FILES: &str = "deleteFiles=true";
@@ -47,13 +47,7 @@ async fn author(bindery: &Bindery, reference: &Reference) -> Result<(), Failure>
 }
 
 async fn series(bindery: &Bindery, reference: &Reference) -> Result<(), Failure> {
-    let matching: Vec<_> = bindery
-        .held_series()
-        .await?
-        .into_iter()
-        .filter(|one| one.is(&reference.id))
-        .collect();
-    let held = only(bindery, matching, |one| one.id)?;
+    let held = only(bindery, named(bindery, reference).await?, |one| one.id)?;
     let mut by = BTreeSet::new();
     for book in held.held().filter(|book| book.id > 0) {
         deleted(bindery, BOOKS, book.id).await?;
@@ -67,6 +61,19 @@ async fn series(bindery: &Bindery, reference: &Reference) -> Result<(), Failure>
         .await
 }
 
+/// Every series Bindery holds that `reference` names.
+pub(super) async fn named(
+    bindery: &Bindery,
+    reference: &Reference,
+) -> Result<Vec<Series>, Failure> {
+    Ok(bindery
+        .held_series()
+        .await?
+        .into_iter()
+        .filter(|one| one.is(&reference.id))
+        .collect())
+}
+
 async fn deleted(bindery: &Bindery, path: &str, id: i64) -> Result<(), Failure> {
     bindery
         .done(Method::Delete, &format!("{path}/{id}?{WITH_FILES}"), None)
@@ -78,6 +85,15 @@ async fn gone_with(bindery: &Bindery, by: i64, series: Option<i64>) -> Result<()
         return Ok(());
     }
     let author = bindery.held_author(by).await?;
+    if leaves(&author, series, &BTreeSet::new()) {
+        deleted(bindery, AUTHORS, by).await?;
+    }
+    Ok(())
+}
+
+/// Whether `author` is removed with the books `going`, or with the `series` they are of: an
+/// ask added them only for what is removed, and no other book of theirs is kept.
+pub(super) fn leaves(author: &Author, series: Option<i64>, going: &BTreeSet<i64>) -> bool {
     let added_for_it = match series {
         None => !author.monitored,
         Some(id) => {
@@ -86,17 +102,23 @@ async fn gone_with(bindery: &Bindery, by: i64, series: Option<i64>) -> Result<()
                 && author.monitored_series_ids.iter().all(|one| *one == id)
         }
     };
-    if added_for_it && !author.books.iter().any(kept) {
-        deleted(bindery, AUTHORS, by).await?;
-    }
-    Ok(())
+    added_for_it
+        && !author
+            .books
+            .iter()
+            .any(|book| !going.contains(&book.id) && kept(book))
 }
 
 fn only<T>(bindery: &Bindery, matching: Vec<T>, id: impl Fn(&T) -> i64) -> Result<T, Failure> {
+    sole(matching, id).ok_or_else(|| bindery.endpoint.refused(NOT_HELD))
+}
+
+/// The one of `matching` Bindery gave an id, or nothing where it gave none or several one.
+pub(super) fn sole<T>(matching: Vec<T>, id: impl Fn(&T) -> i64) -> Option<T> {
     let mut matching = matching.into_iter().filter(|one| id(one) > 0);
     match (matching.next(), matching.next()) {
-        (Some(held), None) => Ok(held),
-        _ => Err(bindery.endpoint.refused(NOT_HELD)),
+        (Some(held), None) => Some(held),
+        _ => None,
     }
 }
 

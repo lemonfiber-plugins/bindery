@@ -370,6 +370,8 @@
           }
         ]
       }
-    }
+    },
+    {"method": "GET", "path": "/search.json", "query": "q=%22Conformance+checking+visualizations%3A+development%2C+evaluation%2C+and+demonstration+of+a+taxonomy%22", "status": 200, "body": {"numFound": 0, "start": 0, "numFoundExact": true, "num_found": 0, "documentation_url": "https://openlibrary.org/dev/docs/api/search", "q": "\"Conformance checking visualizations: development, evaluation, and demonstration of a taxonomy\"", "offset": null, "docs": []}},
+    {"method": "GET", "path": "/search.json", "query": "q=Conformance+checking+visualizations%3A+development%2C+evaluation%2C+and+demonstration+of+a+taxonomy+Marie-Christin+Ha%CC%88ge", "status": 200, "body": {"numFound": 0, "start": 0, "numFoundExact": true, "num_found": 0, "documentation_url": "https://openlibrary.org/dev/docs/api/search", "q": "Conformance checking visualizations: development, evaluation, and demonstration of a taxonomy Marie-Christin Häge", "offset": null, "docs": []}}
   ]
 }

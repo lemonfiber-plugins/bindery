@@ -33,7 +33,7 @@ const SETUP_COMPLETE: u16 = 409;
 
 const NO_ADMINISTRATOR: &str = "this adapter holds no administrator for Bindery";
 
-const CLAIMED_WITH_OWN_SECRET: &str =
+pub(super) const CLAIMED_WITH_OWN_SECRET: &str =
     "Bindery is claimed with the administrator lemonfiber minted, which no outside service names";
 
 #[derive(Deserialize)]
