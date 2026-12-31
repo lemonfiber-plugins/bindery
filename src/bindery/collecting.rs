@@ -73,7 +73,7 @@ const THE_SERIES: &str = "Bindery's series could not be read";
 
 impl Bindery {
     fn not_in_the_catalogue(&self) -> Failure {
-        self.endpoint.refused(NOT_IN_THE_CATALOGUE)
+        self.endpoint.refused_itself(NOT_IN_THE_CATALOGUE)
     }
 
     async fn searched<T: DeserializeOwned>(
@@ -297,7 +297,7 @@ impl BookCurating for Bindery {
         let from = after.map_or(Ok(0), |after| {
             after
                 .parse::<usize>()
-                .map_err(|_| self.endpoint.refused(NO_SUCH_PAGE))
+                .map_err(|_| self.endpoint.refused_itself(NO_SUCH_PAGE))
         })?;
         let household = self.household_format().await?;
         Ok(match unit {

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::credential::Account as Administrator;
-use lemonfiber_adapter_kit::signing::{Held, Judged, Limits};
+use lemonfiber_adapter_kit::signing::{CountedBy, Judged, Limits};
 use lemonfiber_ports::http::{Method, Request, Response};
 use lemonfiber_ports::service::{Claim, Failure, Owner, Ownership, Unheld};
 use serde::Deserialize;
@@ -51,13 +51,16 @@ const COUNTED: Duration = Duration::from_secs(900);
 /// When Bindery shuts out whoever signs in wrongly.
 pub(super) const LIMITS: Limits = Limits {
     shuts_out_at: 5,
+    counted_by: CountedBy::WhoeverAsks,
     counts_for: Some(COUNTED),
+    forgets_once_taken: false,
     at_once: 1,
     shut_for: COUNTED,
     rates: &[],
 };
 
-const NO_ADMINISTRATOR: &str = "this adapter holds no administrator for Bindery";
+const NO_ADMINISTRATOR: &str =
+    "this adapter could not read its administrator for Bindery in upstream.json";
 
 pub(super) const CLAIMED_WITH_OWN_SECRET: &str =
     "Bindery is claimed with the administrator lemonfiber minted, which no outside service names";
@@ -120,41 +123,20 @@ impl Bindery {
     fn administrator(&self) -> Result<Administrator, Failure> {
         self.account
             .account()
-            .map_err(|why| self.endpoint.refused(&format!("{NO_ADMINISTRATOR}: {why}")))
+            .map_err(|_| self.endpoint.refused_itself(NO_ADMINISTRATOR))
     }
 
-    /// What Bindery answers a sign-in with `account`, or answered the last one where it is
-    /// not made again: the status alone, with no session.
+    /// What Bindery answers a sign-in with `account`, or why it was not made.
     async fn signed_in(&self, account: &Administrator) -> Result<Response, Failure> {
         let request = self.keyed(Method::Post, LOGIN, Some(presented(account)))?;
-        let answered = self
-            .signing
+        self.signing
             .presenting(
                 &[&account.username, &account.password],
-                self.endpoint.send(&request),
+                self.endpoint.hand(&request),
                 judged,
             )
-            .await;
-        let status = match answered {
-            Ok(answer) => return answer,
-            Err(Held::Refused) => REFUSED,
-            Err(Held::Shut | Held::TooOften) => SHUT_OUT,
-        };
-        Ok(Response {
-            status,
-            headers: Vec::new(),
-            body: String::new(),
-        })
-    }
-
-    /// What `response` amounts to, by its status alone: it answers a request that carried
-    /// the account, which what it says may repeat.
-    fn unsaid(&self, response: &Response) -> Failure {
-        self.endpoint.refusal(&Response {
-            status: response.status,
-            headers: Vec::new(),
-            body: String::new(),
-        })
+            .await
+            .unwrap_or_else(|held| Err(self.endpoint.held(held)))
     }
 
     /// What Bindery answers at `path` on `session` alone, since the key answers as an
@@ -167,7 +149,7 @@ impl Bindery {
     ) -> Result<T, Failure> {
         let response = self
             .endpoint
-            .send(&Request {
+            .hand(&Request {
                 method: Method::Get,
                 url: self.endpoint.url(&format!("{API}{path}")),
                 headers: vec![(COOKIE.to_owned(), format!("{SESSION}={session}"))],
@@ -176,9 +158,6 @@ impl Bindery {
                 deadline: None,
             })
             .await?;
-        if !response.is_success() {
-            return Err(self.unsaid(&response));
-        }
         self.endpoint.decode(&response, what)
     }
 
@@ -189,7 +168,7 @@ impl Bindery {
     async fn held_by(&self, signed_in: &Response) -> Result<Owner, Failure> {
         let session = session_in(signed_in).ok_or_else(|| {
             self.endpoint
-                .refused("Bindery signed the administrator in and opened no session")
+                .refused_itself("Bindery signed the administrator in and opened no session")
         })?;
         let account: Account = self
             .on_session(
@@ -201,7 +180,7 @@ impl Bindery {
         if account.username.is_empty() {
             return Err(self
                 .endpoint
-                .refused("Bindery did not say whose session it opened"));
+                .refused_itself("Bindery did not say whose session it opened"));
         }
         if account.role != ADMINISTRATOR {
             return Ok(Owner::Theirs);
@@ -214,7 +193,7 @@ impl Bindery {
             )
             .await?;
         if configured.api_key != self.key()? {
-            return Err(self.endpoint.refused(OTHER_KEY));
+            return Err(self.endpoint.refused_itself(OTHER_KEY));
         }
         Ok(Owner::Ours)
     }
@@ -232,12 +211,15 @@ impl Ownership for Bindery {
         if status.setup_required {
             return Ok(Owner::Open);
         }
-        let response = self.signed_in(&self.administrator()?).await?;
+        let response = match self.signed_in(&self.administrator()?).await {
+            Err(Failure::Remembered { .. }) => return Ok(Owner::Theirs),
+            answered => answered?,
+        };
         match response.status {
             REFUSED => Ok(Owner::Theirs),
-            PASSWORDS_OFF => Err(self.endpoint.refused(NO_PASSWORDS)),
+            PASSWORDS_OFF => Err(self.endpoint.refused_itself(NO_PASSWORDS)),
             _ if response.is_success() => self.held_by(&response).await,
-            _ => Err(self.unsaid(&response)),
+            _ => Err(self.endpoint.refusal(&response)),
         }
     }
 
@@ -249,7 +231,7 @@ impl Ownership for Bindery {
         let account = self.administrator()?;
         let response = self
             .endpoint
-            .send(&self.keyed(Method::Post, SETUP, Some(presented(&account)))?)
+            .hand(&self.keyed(Method::Post, SETUP, Some(presented(&account)))?)
             .await?;
         match response.status {
             SETUP_COMPLETE => self.owner().await.map(Claim::Held),
@@ -257,7 +239,7 @@ impl Ownership for Bindery {
                 self.signing.given(&[&account.username, &account.password]);
                 Ok(Claim::Held(Owner::Ours))
             }
-            _ => Err(self.unsaid(&response)),
+            _ => Err(self.endpoint.refusal(&response)),
         }
     }
 

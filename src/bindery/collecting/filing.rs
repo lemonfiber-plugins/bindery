@@ -37,7 +37,7 @@ pub(super) async fn files(
         }
         let paths = bindery.held_book(*id).await?.tracked;
         if paths.is_empty() {
-            return Err(bindery.endpoint.refused(UNSAID));
+            return Err(bindery.endpoint.refused_itself(UNSAID));
         }
         tracked.extend(paths.into_iter().map(|one| (*id, one.path)));
     }

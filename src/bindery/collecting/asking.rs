@@ -5,6 +5,7 @@
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
 
+use lemonfiber_adapter_kit::guarding::Part;
 use lemonfiber_contract::capabilities::books;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::service::{BookAsk, BookCurating as _, BookUnit, Candidate, Failure};
@@ -64,13 +65,20 @@ async fn filed(bindery: &Bindery, ask: &BookAsk) -> Result<Filed, Failure> {
     let folder = folders
         .into_iter()
         .find(|one| one.path == ask.root_folder)
-        .ok_or_else(|| bindery.endpoint.refused("it holds no such root folder"))?;
+        .ok_or_else(|| {
+            bindery.endpoint.refused_saying(&[
+                Part::Own("it holds no root folder "),
+                Part::Asked(&ask.root_folder),
+            ])
+        })?;
     let profiles: Vec<Profile> = bindery.read(PROFILES, THE_PROFILES).await?;
     if !profiles
         .iter()
         .any(|one| i64::from(one.id) == ask.quality_profile)
     {
-        return Err(bindery.endpoint.refused("it holds no such quality profile"));
+        return Err(bindery
+            .endpoint
+            .refused_itself("it holds no such quality profile"));
     }
     Ok(Filed {
         folder: folder.id,

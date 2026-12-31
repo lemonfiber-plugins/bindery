@@ -115,10 +115,10 @@ struct Probed {
 impl Bindery {
     fn client_body(&self, client: &DownloadClient) -> Result<String, Failure> {
         if !KINDS.contains(&client.protocol.0.as_str()) {
-            return Err(self.endpoint.refused(NO_KIND));
+            return Err(self.endpoint.refused_itself(NO_KIND));
         }
         if ![CATEGORY, AUDIOBOOK_CATEGORY].contains(&client.category.field.as_str()) {
-            return Err(self.endpoint.refused(NO_CATEGORY_FIELD));
+            return Err(self.endpoint.refused_itself(NO_CATEGORY_FIELD));
         }
         let mut body = serde_json::Map::new();
         body.insert("name".to_owned(), client.name.clone().into());
@@ -150,7 +150,7 @@ impl Client for Bindery {
             .read(STATUS, "Bindery's status could not be read")
             .await?;
         if status.version.is_empty() {
-            return Err(self.endpoint.refused("Bindery named no version"));
+            return Err(self.endpoint.refused_itself("Bindery named no version"));
         }
         Ok(Identity {
             name: UPSTREAM.to_owned(),
@@ -182,7 +182,7 @@ impl Client for Bindery {
     ) -> Result<(), Failure> {
         let numeric = self.assigned(id)?;
         if ![CATEGORY, AUDIOBOOK_CATEGORY].contains(&field) {
-            return Err(self.endpoint.refused(NO_CATEGORY_FIELD));
+            return Err(self.endpoint.refused_itself(NO_CATEGORY_FIELD));
         }
         let body = serde_json::json!({ field: value.unwrap_or_default() }).to_string();
         self.done(Method::Put, &format!("{CLIENTS}/{numeric}"), Some(body))

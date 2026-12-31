@@ -141,13 +141,13 @@ async fn a_book_bindery_does_not_hold_is_refused_before_anything_is_searched_or_
         bindery(&fake)
             .search(TitleKind::Books, &CuratorId::from(0))
             .await,
-        "it holds no book as 0"
+        "it holds no such book"
     ));
     assert!(refused_with(
         bindery(&fake)
             .grab(TitleKind::Books, &CuratorId::from(0), RELEASE)
             .await,
-        "it holds no book as 0"
+        "it holds no such book"
     ));
     assert_eq!(
         routes(&fake),
@@ -251,7 +251,7 @@ async fn a_download_that_cannot_be_dropped_as_asked_is_refused_before_anything_i
         bindery(&fake)
             .unqueue(TitleKind::Books, &CuratorId::from(0), true)
             .await,
-        "it holds no queue entry 0"
+        "it holds no such queue entry"
     ));
     assert!(refused_with(
         bindery(&fake)

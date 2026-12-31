@@ -39,7 +39,10 @@ async fn a_request_naming_what_bindery_does_not_hold_is_refused_and_sends_nothin
         })
         .await;
 
-    assert_eq!(refused(folder.err()), "it holds no such root folder");
+    assert_eq!(
+        refused(folder.err()),
+        r#"it holds no root folder "/elsewhere""#
+    );
     assert_eq!(refused(profile.err()), "it holds no such quality profile");
     assert_eq!(
         refused(reference.err()),

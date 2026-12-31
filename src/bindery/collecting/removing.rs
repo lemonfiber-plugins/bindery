@@ -110,7 +110,7 @@ pub(super) fn leaves(author: &Author, series: Option<i64>, going: &BTreeSet<i64>
 }
 
 fn only<T>(bindery: &Bindery, matching: Vec<T>, id: impl Fn(&T) -> i64) -> Result<T, Failure> {
-    sole(matching, id).ok_or_else(|| bindery.endpoint.refused(NOT_HELD))
+    sole(matching, id).ok_or_else(|| bindery.endpoint.refused_itself(NOT_HELD))
 }
 
 /// The one of `matching` Bindery gave an id, or nothing where it gave none or several one.

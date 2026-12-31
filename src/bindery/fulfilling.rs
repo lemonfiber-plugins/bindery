@@ -128,7 +128,7 @@ impl Bindery {
             .answered(Method::Get, &format!("{BOOKS}/{id}"), None)
             .await?;
         if response.status == NOT_FOUND {
-            return Err(self.endpoint.refused(&format!("it holds no book as {id}")));
+            return Err(self.endpoint.refused_itself("it holds no such book"));
         }
         self.endpoint.decode(&response, THE_BOOKS)
     }
@@ -139,7 +139,7 @@ impl Bindery {
             .await?
             .into_iter()
             .find(|event| event.released().as_deref() == Some(download.guid.as_str()))
-            .ok_or_else(|| self.endpoint.refused(NO_GRAB))?;
+            .ok_or_else(|| self.endpoint.refused_itself(NO_GRAB))?;
         self.done(
             Method::Post,
             &format!("{HISTORY}/{}{BLOCKLIST}", grab.id),
@@ -205,7 +205,7 @@ impl Fulfilling for Bindery {
         match answers.results.remove(&id.to_string()) {
             Some(answer) if answer.ok => Ok(()),
             Some(answer) if !answer.error.is_empty() => Err(self.endpoint.refused(&answer.error)),
-            _ => Err(self.endpoint.refused(NOT_SEARCHED)),
+            _ => Err(self.endpoint.refused_itself(NOT_SEARCHED)),
         }
     }
 
@@ -237,13 +237,10 @@ impl Fulfilling for Bindery {
             .await?
             .into_iter()
             .find(|download| download.id == id)
-            .ok_or_else(|| {
-                self.endpoint
-                    .refused(&format!("it holds no queue entry {id}"))
-            })?;
+            .ok_or_else(|| self.endpoint.refused_itself("it holds no such queue entry"))?;
         let release = download.release().ok_or_else(|| {
             self.endpoint
-                .refused("that queue entry names no release Bindery could fingerprint")
+                .refused_itself("that queue entry names no release Bindery could fingerprint")
         })?;
         if blocklist {
             self.blocklisted(&download).await?;

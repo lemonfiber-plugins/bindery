@@ -87,7 +87,7 @@ pub(super) async fn going(
             .read(&format!("{BOOKS}/{book}/files?{query}"), THE_FILES)
             .await?;
         if listing.truncated {
-            return Err(bindery.endpoint.refused(TOO_MANY));
+            return Err(bindery.endpoint.refused_itself(TOO_MANY));
         }
         let goes = if one_file(path, &listing.files) {
             looking.file(path).await?
@@ -95,7 +95,7 @@ pub(super) async fn going(
             looking.folder(path, &listing.files).await?
         };
         if !goes {
-            return Err(bindery.endpoint.refused(STAYS));
+            return Err(bindery.endpoint.refused_itself(STAYS));
         }
         going.push(path.clone());
     }
@@ -195,8 +195,8 @@ impl Looking<'_> {
         Ok(scan.items)
     }
 
-    fn not_known(&self, why: &str) -> Failure {
-        self.bindery.endpoint.refused(why)
+    fn not_known(&self, why: &'static str) -> Failure {
+        self.bindery.endpoint.refused_itself(why)
     }
 }
 

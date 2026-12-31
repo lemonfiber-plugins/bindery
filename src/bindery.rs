@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use lemonfiber_adapter_kit::credential::{AccountHolding, Holding};
 use lemonfiber_adapter_kit::endpoint::Endpoint;
+use lemonfiber_adapter_kit::guarding::own;
 use lemonfiber_adapter_kit::signing::Signing;
 use lemonfiber_ports::http::{Http, Method, Request, Response, JSON};
 use lemonfiber_ports::service::{CuratorId, Failure};
@@ -30,7 +31,7 @@ const KEY_HEADER: &str = "X-Api-Key";
 
 const CONTENT_TYPE: &str = "Content-Type";
 
-const NO_KEY: &str = "this adapter holds no key for Bindery";
+const NO_KEY: &str = "this adapter could not read its key for Bindery in upstream.json";
 
 const NOT_ASSIGNED: &str = "that is not an id Bindery assigns";
 
@@ -83,7 +84,7 @@ impl Bindery {
     fn key(&self) -> Result<String, Failure> {
         self.held
             .key()
-            .map_err(|why| self.endpoint.refused(&format!("{NO_KEY}: {why}")))
+            .map_err(|_| self.endpoint.refused_itself(NO_KEY))
     }
 
     fn keyed(&self, method: Method, path: &str, body: Option<String>) -> Result<Request, Failure> {
@@ -158,22 +159,22 @@ impl Bindery {
         id.parse::<u64>()
             .ok()
             .filter(|numeric| *numeric > 0)
-            .ok_or_else(|| self.endpoint.refused(NOT_ASSIGNED))
+            .ok_or_else(|| self.endpoint.refused_itself(NOT_ASSIGNED))
     }
 
     /// Bindery's own integer id, as a curator's id it answered names it.
     fn own(&self, id: &CuratorId) -> Result<i64, Failure> {
         id.as_str()
             .parse::<i64>()
-            .map_err(|_| self.endpoint.refused(NOT_ASSIGNED))
+            .map_err(|_| self.endpoint.refused_itself(NOT_ASSIGNED))
     }
 }
 
 /// What Bindery cannot do, answered as an operation it does not offer.
-fn unsupported(detail: &str) -> Failure {
+fn unsupported(detail: &'static str) -> Failure {
     Failure::Unsupported {
         service: SERVICE.to_owned(),
-        detail: detail.to_owned(),
+        detail: own(detail),
         behind: None,
     }
 }
