@@ -1,7 +1,12 @@
 //! Who holds Bindery's first account, and claiming it: the administrator lemonfiber
-//! minted, made by Bindery's first-run setup while nobody has made one.
+//! minted, made by Bindery's first-run setup while nobody has made one. An account Bindery
+//! refused is not signed in with again while Bindery counts the refusal.
+
+use std::time::Duration;
 
 use async_trait::async_trait;
+use lemonfiber_adapter_kit::credential::Account as Administrator;
+use lemonfiber_adapter_kit::signing::{Held, Judged, Limits};
 use lemonfiber_ports::http::{Method, Request, Response};
 use lemonfiber_ports::service::{Claim, Failure, Owner, Ownership, Unheld};
 use serde::Deserialize;
@@ -31,6 +36,27 @@ const OTHER_KEY: &str = "Bindery signs this administrator in and answers its API
 
 const SETUP_COMPLETE: u16 = 409;
 
+/// What Bindery answers a sign-in with an account it does not take.
+const REFUSED: u16 = 401;
+
+/// What Bindery answers a sign-in where it takes no password.
+const PASSWORDS_OFF: u16 = 403;
+
+/// What Bindery answers every sign-in while it shuts out whoever asks.
+const SHUT_OUT: u16 = 429;
+
+/// How long Bindery counts a wrong sign-in, and shuts out whoever made too many.
+const COUNTED: Duration = Duration::from_secs(900);
+
+/// When Bindery shuts out whoever signs in wrongly.
+pub(super) const LIMITS: Limits = Limits {
+    shuts_out_at: 5,
+    counts_for: Some(COUNTED),
+    at_once: 1,
+    shut_for: COUNTED,
+    rates: &[],
+};
+
 const NO_ADMINISTRATOR: &str = "this adapter holds no administrator for Bindery";
 
 pub(super) const CLAIMED_WITH_OWN_SECRET: &str =
@@ -59,6 +85,26 @@ struct Configured {
     api_key: String,
 }
 
+/// What Bindery's answer to a sign-in says of the account it was made with.
+fn judged(answer: &Result<Response, Failure>) -> Judged {
+    match answer {
+        Ok(response) if response.is_success() => Judged::Taken,
+        Ok(response) if response.status == REFUSED => Judged::Refused,
+        Ok(response) if response.status == SHUT_OUT => Judged::Shut,
+        Ok(_) => Judged::Nothing,
+        Err(_) => Judged::Away,
+    }
+}
+
+/// `account` as Bindery takes it, to sign in or to be set up.
+fn presented(account: &Administrator) -> String {
+    serde_json::json!({
+        "username": account.username,
+        "password": account.password,
+    })
+    .to_string()
+}
+
 /// The session `response` sets, where it sets one that is not empty.
 fn session_in(response: &Response) -> Option<&str> {
     response
@@ -71,16 +117,34 @@ fn session_in(response: &Response) -> Option<&str> {
 }
 
 impl Bindery {
-    fn administrator(&self) -> Result<String, Failure> {
-        let account = self
-            .account
+    fn administrator(&self) -> Result<Administrator, Failure> {
+        self.account
             .account()
-            .map_err(|why| self.endpoint.refused(&format!("{NO_ADMINISTRATOR}: {why}")))?;
-        Ok(serde_json::json!({
-            "username": account.username,
-            "password": account.password,
+            .map_err(|why| self.endpoint.refused(&format!("{NO_ADMINISTRATOR}: {why}")))
+    }
+
+    /// What Bindery answers a sign-in with `account`, or answered the last one where it is
+    /// not made again: the status alone, with no session.
+    async fn signed_in(&self, account: &Administrator) -> Result<Response, Failure> {
+        let request = self.keyed(Method::Post, LOGIN, Some(presented(account)))?;
+        let answered = self
+            .signing
+            .presenting(
+                &[&account.username, &account.password],
+                self.endpoint.send(&request),
+                judged,
+            )
+            .await;
+        let status = match answered {
+            Ok(answer) => return answer,
+            Err(Held::Refused) => REFUSED,
+            Err(Held::Shut | Held::TooOften) => SHUT_OUT,
+        };
+        Ok(Response {
+            status,
+            headers: Vec::new(),
+            body: String::new(),
         })
-        .to_string())
     }
 
     /// What `response` amounts to, by its status alone: it answers a request that carried
@@ -168,13 +232,10 @@ impl Ownership for Bindery {
         if status.setup_required {
             return Ok(Owner::Open);
         }
-        let response = self
-            .endpoint
-            .send(&self.keyed(Method::Post, LOGIN, Some(self.administrator()?))?)
-            .await?;
+        let response = self.signed_in(&self.administrator()?).await?;
         match response.status {
-            401 => Ok(Owner::Theirs),
-            403 => Err(self.endpoint.refused(NO_PASSWORDS)),
+            REFUSED => Ok(Owner::Theirs),
+            PASSWORDS_OFF => Err(self.endpoint.refused(NO_PASSWORDS)),
             _ if response.is_success() => self.held_by(&response).await,
             _ => Err(self.unsaid(&response)),
         }
@@ -185,13 +246,17 @@ impl Ownership for Bindery {
         if held != Owner::Open {
             return Ok(Claim::Held(held));
         }
+        let account = self.administrator()?;
         let response = self
             .endpoint
-            .send(&self.keyed(Method::Post, SETUP, Some(self.administrator()?))?)
+            .send(&self.keyed(Method::Post, SETUP, Some(presented(&account)))?)
             .await?;
         match response.status {
             SETUP_COMPLETE => self.owner().await.map(Claim::Held),
-            _ if response.is_success() => Ok(Claim::Held(Owner::Ours)),
+            _ if response.is_success() => {
+                self.signing.given(&[&account.username, &account.password]);
+                Ok(Claim::Held(Owner::Ours))
+            }
             _ => Err(self.unsaid(&response)),
         }
     }

@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use lemonfiber_adapter_kit::credential::{AccountHolding, Holding};
 use lemonfiber_adapter_kit::endpoint::Endpoint;
+use lemonfiber_adapter_kit::signing::Signing;
 use lemonfiber_ports::http::{Http, Method, Request, Response, JSON};
 use lemonfiber_ports::service::{CuratorId, Failure};
 
@@ -39,6 +40,7 @@ pub struct Bindery {
     endpoint: Endpoint,
     held: Arc<dyn Holding>,
     account: Arc<dyn AccountHolding>,
+    signing: Signing,
 }
 
 impl Bindery {
@@ -55,10 +57,12 @@ impl Bindery {
             endpoint: Endpoint::new(http, base, SERVICE),
             held,
             account,
+            signing: Signing::new(owning::LIMITS),
         }
     }
 
-    /// Whether Bindery says it is healthy, which it says to anybody.
+    /// Whether Bindery says it is healthy, which it says to anybody. One that does not answer
+    /// may have started again since and forgotten which sign-ins it refused.
     pub async fn answers(&self) -> bool {
         let request = Request {
             method: Method::Get,
@@ -68,10 +72,11 @@ impl Bindery {
             pinned: None,
             deadline: None,
         };
-        self.endpoint
-            .send(&request)
-            .await
-            .is_ok_and(|response| response.is_success())
+        let answered = self.endpoint.send(&request).await;
+        if answered.is_err() {
+            self.signing.away();
+        }
+        answered.is_ok_and(|response| response.is_success())
     }
 
     /// The key this adapter holds for Bindery.

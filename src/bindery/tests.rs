@@ -477,6 +477,103 @@ async fn a_bindery_nobody_has_set_up_is_claimed_for_this_administrator_and_one_s
     ));
 }
 
+fn sign_ins(fake: &Fake) -> usize {
+    asked(fake)
+        .iter()
+        .filter(|(_, path, _)| path == "/api/v1/auth/login")
+        .count()
+}
+
+/// How long Bindery counts a wrong sign-in, and shuts out whoever made too many.
+const COUNTED: std::time::Duration = std::time::Duration::from_secs(900);
+
+#[tokio::test(start_paused = true)]
+async fn an_account_bindery_refused_is_theirs_from_memory_until_bindery_forgets_the_refusal() {
+    use lemonfiber_ports::service::{Owner, Ownership as _};
+    let fake = Fake::by_path(vec![
+        ("/auth/status", Answer::reply(200, SET_UP)),
+        ("/auth/login", Answer::reply(401, "")),
+    ]);
+    let bindery = bindery(&fake);
+    for _ in 0..6 {
+        assert!(matches!(bindery.owner().await, Ok(Owner::Theirs)));
+    }
+    assert_eq!(sign_ins(&fake), 1);
+    tokio::time::advance(COUNTED).await;
+    assert!(matches!(bindery.owner().await, Ok(Owner::Theirs)));
+    assert_eq!(sign_ins(&fake), 2);
+}
+
+#[tokio::test]
+async fn an_account_is_signed_in_with_once_more_after_bindery_did_not_answer() {
+    use lemonfiber_ports::service::Ownership as _;
+    let fake = Fake::by_path_in_turn(vec![
+        ("/auth/status", vec![Answer::reply(200, SET_UP)]),
+        ("/auth/login", vec![Answer::reply(401, "")]),
+        (
+            "/health",
+            vec![Answer::reply(503, ""), Answer::unreached("refused")],
+        ),
+    ]);
+    let bindery = bindery(&fake);
+    let mut after = Vec::new();
+    for _ in 0..2 {
+        assert!(bindery.owner().await.is_ok());
+        assert!(!bindery.answers().await);
+        assert!(bindery.owner().await.is_ok());
+        after.push(sign_ins(&fake));
+    }
+    assert_eq!(after, [1, 2]);
+    for _ in 0..6 {
+        assert!(!bindery.answers().await);
+        assert!(bindery.owner().await.is_ok());
+    }
+    assert_eq!(sign_ins(&fake), 3);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_bindery_that_shuts_out_is_left_alone_and_its_account_is_not_called_refused() {
+    use lemonfiber_ports::service::Ownership as _;
+    let fake = Fake::by_path(vec![
+        ("/auth/status", Answer::reply(200, SET_UP)),
+        ("/auth/login", Answer::reply(429, "")),
+    ]);
+    let bindery = bindery(&fake);
+    for _ in 0..3 {
+        assert!(matches!(
+            bindery.owner().await,
+            Err(Failure::Unavailable { .. })
+        ));
+    }
+    assert_eq!(sign_ins(&fake), 1);
+    tokio::time::advance(COUNTED).await;
+    assert!(bindery.owner().await.is_err());
+    assert_eq!(sign_ins(&fake), 2);
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_account_bindery_was_set_up_with_is_signed_in_with_after_an_earlier_refusal() {
+    use lemonfiber_ports::service::{Claim, Owner, Ownership as _};
+    let fake = Fake::in_turn(vec![
+        Answer::reply(200, SET_UP),
+        Answer::reply(401, ""),
+        Answer::reply(200, FRESH),
+        Answer::reply(200, r#"{"ok":true}"#),
+        Answer::reply(200, SET_UP),
+        signed_in(),
+        Answer::reply(200, HELD_BY_ADMINISTRATOR),
+        Answer::reply(200, ANSWERING_TO_OURS),
+    ]);
+    let bindery = bindery(&fake);
+    assert!(matches!(bindery.owner().await, Ok(Owner::Theirs)));
+    assert!(matches!(
+        bindery.claim().await,
+        Ok(Claim::Held(Owner::Ours))
+    ));
+    assert!(matches!(bindery.owner().await, Ok(Owner::Ours)));
+    assert_eq!(sign_ins(&fake), 2);
+}
+
 #[tokio::test]
 async fn without_the_administrator_nothing_is_set_up_and_the_refusal_names_no_part_of_one() {
     use lemonfiber_ports::service::Ownership as _;

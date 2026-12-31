@@ -21,7 +21,9 @@ queue, and finds and asks for the books, authors and series household members as
 for. lemonfiber reaches Bindery through this adapter alone. lemonfiber mints
 Bindery's key and its first account's name and password and writes them into the
 adapter's `upstream.json`; Bindery adopts the key from its environment, and the
-adapter's claim makes the account.
+adapter's claim makes the account. Bindery shuts out whoever signs in wrongly five times
+within 15 minutes, so the adapter signs in once with an account Bindery refuses and answers
+from memory until Bindery forgets it, or did not answer and may have started again.
 
 ## What a member's ask comes to
 
