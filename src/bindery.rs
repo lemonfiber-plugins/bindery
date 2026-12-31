@@ -73,11 +73,15 @@ impl Bindery {
             .is_ok_and(|response| response.is_success())
     }
 
-    fn keyed(&self, method: Method, path: &str, body: Option<String>) -> Result<Request, Failure> {
-        let key = self
-            .held
+    /// The key this adapter holds for Bindery.
+    fn key(&self) -> Result<String, Failure> {
+        self.held
             .key()
-            .map_err(|why| self.endpoint.refused(&format!("{NO_KEY}: {why}")))?;
+            .map_err(|why| self.endpoint.refused(&format!("{NO_KEY}: {why}")))
+    }
+
+    fn keyed(&self, method: Method, path: &str, body: Option<String>) -> Result<Request, Failure> {
+        let key = self.key()?;
         let mut headers = vec![(KEY_HEADER.to_owned(), key)];
         if body.is_some() {
             headers.push((CONTENT_TYPE.to_owned(), JSON.to_owned()));

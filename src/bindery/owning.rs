@@ -6,7 +6,7 @@ use lemonfiber_ports::http::{Method, Request, Response};
 use lemonfiber_ports::service::{Claim, Failure, Owner, Ownership, Unheld};
 use serde::Deserialize;
 
-use super::{unsupported, Bindery, API, NO_KEY};
+use super::{unsupported, Bindery, API};
 
 const STATUS: &str = "/auth/status";
 
@@ -149,11 +149,7 @@ impl Bindery {
                 "the key Bindery answers its API to could not be read",
             )
             .await?;
-        let held = self
-            .held
-            .key()
-            .map_err(|why| self.endpoint.refused(&format!("{NO_KEY}: {why}")))?;
-        if configured.api_key != held {
+        if configured.api_key != self.key()? {
             return Err(self.endpoint.refused(OTHER_KEY));
         }
         Ok(Owner::Ours)
